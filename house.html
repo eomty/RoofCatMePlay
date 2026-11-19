@@ -29,7 +29,8 @@
     .demo-tag{align-self:flex-start;font-size:11.5px;font-weight:800;color:#1F5C70;background:var(--sky-pale);border-radius:6px;padding:2px 8px;}
 
     /* 방 */
-    .room{position:relative;margin:0 12px;height:min(470px,58vh);min-height:360px;border-radius:18px;overflow:hidden;border:3px solid #7A4A2E;background:#FBF0D9;}
+    /* 높이: 위 정보줄·아래 메뉴 사이에 꼭 맞게 (작은 폰에서 바닥을 넓힘). 큰 폰은 지금처럼 470 */
+    .room{position:relative;margin:0 12px;height:min(470px,58vh);height:clamp(360px,calc(100svh - 205px),470px);min-height:360px;border-radius:18px;overflow:hidden;border:3px solid #7A4A2E;background:#FBF0D9;}
     .wall{position:absolute;left:0;right:0;top:0;height:42%;background:#FBF0D9;background-image:repeating-linear-gradient(90deg,transparent 0 26px,rgba(226,169,59,.16) 26px 30px);}
     .wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:#C98B55;border-top:2.5px solid #7A4A2E;border-bottom:2.5px solid #7A4A2E;}
     .floor{position:absolute;left:0;right:0;bottom:0;top:42%;background:#E9C9A0;background-image:repeating-linear-gradient(0deg,transparent 0 34px,rgba(122,74,46,.18) 34px 36px);}
@@ -367,7 +368,7 @@ function spotScore(rc, x, y, others, cap){
   return Math.min(best, cap);
 }
 // 처음 자리: 바닥을 칸으로 나누고, 칸을 골고루 골라 그 안에서 조금씩 흔든다
-function layout(cats){
+function layoutOnce(cats){
   const b = roomBox(), n = cats.length;
   const spanX = b.x1-b.x0, spanY = b.y1-b.y0;
   const twMax = Math.max(...cats.map(c=>c.tw));
@@ -391,7 +392,8 @@ function layout(cats){
       const mid = slots.slice().sort((p,q)=>Math.hypot(p.x-b.W/2,(p.y-(b.y0+b.y1)/2)*1.5)-Math.hypot(q.x-b.W/2,(q.y-(b.y0+b.y1)/2)*1.5));
       pickSlot = mid[Math.floor(Math.random()*Math.min(4,mid.length))];
     }else{
-      const sc = slots.map(s=>({s, v:Math.min(cap, ...placed.map(o=>Math.hypot(s.x-o.px,(s.y-o.py)*1.3))) + rnd(0,12)}));
+      // 이미 앉은 고양이와 겹치는 칸(큰 고양이 바로 뒤 등)은 맨 뒤로
+      const sc = slots.map(s=>({s, v:(spotScore(rc,s.x,s.y,placed,cap)<0?-1e4:0) + Math.min(cap, ...placed.map(o=>Math.hypot(s.x-o.px,(s.y-o.py)*1.3))) + rnd(0,12)}));
       sc.sort((p,q)=>q.v-p.v);
       pickSlot = sc[0].s;
     }
@@ -408,7 +410,18 @@ function layout(cats){
       if(spotScore(rc,x,y,others,1)>=0){ rc.px=x; rc.py=y; break; }
     }
   }
-  placed.forEach(rc=>{ rc.x = rc.px/b.W*100; rc.y = rc.py/b.H*100; });
+  // 남은 겹침 수 (0이면 성공)
+  return placed.filter(rc=>spotScore(rc,rc.px,rc.py,placed.filter(o=>o!==rc),1)<0).length;
+}
+// 겹침 없는 배치가 나올 때까지 몇 번 다시 (안 되면 가장 덜 겹친 배치)
+function layout(cats){
+  const b = roomBox();
+  let best = null, bestBad = Infinity;
+  for(let t=0; t<30 && bestBad>0; t++){
+    const bad = layoutOnce(cats);
+    if(bad<bestBad){ bestBad=bad; best=cats.map(rc=>[rc.px,rc.py,gapK]); }
+  }
+  cats.forEach((rc,i)=>{ rc.px=best[i][0]; rc.py=best[i][1]; gapK=best[i][2]; rc.x = rc.px/b.W*100; rc.y = rc.py/b.H*100; });
 }
 function renderRoom(){
   roomCats.forEach(rc=>clearTimeout(rc.t));
