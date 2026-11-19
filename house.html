@@ -334,9 +334,82 @@ function renderList(){
 }
 
 // 방 안에서 움직이는 고양이
-const FLOOR = {x0:12, x1:88, y0:56, y1:94}; // 방 크기 대비 % (발 위치)
+// 발 위치는 방 크기 대비 %로 저장, 서로 떨어뜨리는 계산은 화면 px로 한다
+const CAT_PX = 84;          // .cat 기본 크기 (CSS와 같게)
+const TAG_GAP = 24;         // 발 아래 이름표가 차지하는 높이
+const GAP_X = 62;           // 옆 고양이와 최소 가로 간격 (배율 1 기준)
+const GAP_Y = 100;          // 앞뒤로 겹칠 때 뒤 고양이 이름표가 가리지 않을 세로 간격
 let roomCats = [];
+let gapK = 1;               // 방이 좁아 다 못 들어가면 간격을 줄이는 비율
 function rnd(a,b){return a+Math.random()*(b-a);}
+function roomBox(){
+  const r = $('room');
+  const W = r.clientWidth, H = r.clientHeight;
+  // 가로: 고양이 칸(배지·z 포함)이 방 밖으로 안 나가게 / 세로: 벽 아래(42%) 조금 밑 ~ 이름표가 바닥 끝에 닿기 전
+  const sMax = Math.max(1, ...roomCats.map(rc=>rc.s));
+  return {W, H, x0:CAT_PX*0.45*sMax, x1:W-CAT_PX*0.45*sMax, y0:H*0.47, y1:H-TAG_GAP-4};
+}
+// 두 고양이(a 발 위치 ax,ay)가 너무 가까운가: 0 이상 1 미만이면 겹침
+function closeness(a, ax, ay, b, bx, by){
+  const dx = Math.abs(ax-bx), dy = Math.abs(ay-by);
+  const front = ay>=by ? a : b;                        // 아래(앞)에 있는 고양이가 뒤 고양이를 가린다
+  const gx = Math.max(GAP_X*(a.s+b.s)/2, (a.tw+b.tw)/2+8) * gapK;
+  const gy = GAP_Y*front.s*gapK;
+  return Math.max(dx/gx, dy/gy);
+}
+// 자리 점수: 겹치면 -1, 아니면 가장 가까운 고양이와의 거리 (너무 멀리 흩어지지 않게 상한)
+function spotScore(rc, x, y, others, cap){
+  let best = Infinity;
+  for(const o of others){
+    if(closeness(rc,x,y,o,o.px,o.py)<1) return -1;
+    best = Math.min(best, Math.hypot(x-o.px, (y-o.py)*1.3));
+  }
+  return Math.min(best, cap);
+}
+// 처음 자리: 바닥을 칸으로 나누고, 칸을 골고루 골라 그 안에서 조금씩 흔든다
+function layout(cats){
+  const b = roomBox(), n = cats.length;
+  const spanX = b.x1-b.x0, spanY = b.y1-b.y0;
+  const twMax = Math.max(...cats.map(c=>c.tw));
+  const cellX = Math.max(GAP_X, twMax+8);
+  let cols = Math.max(1, Math.floor(spanX/cellX)+1);
+  let rows = Math.max(1, Math.floor(spanY/GAP_Y)+1);
+  gapK = 1;
+  if(cols*rows < n){ rows = Math.ceil(n/cols); gapK = Math.min(1, spanY/(rows-1)/GAP_Y); }
+  const dx = cols>1 ? spanX/(cols-1) : 0, dy = rows>1 ? spanY/(rows-1) : 0;
+  const slots = [];
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
+    slots.push({x: cols>1 ? b.x0+dx*c : (b.x0+b.x1)/2, y: rows>1 ? b.y0+dy*r : (b.y0+b.y1)/2});
+  // 마리 수가 적으면 너무 끝으로 몰지 않게: 가까운 고양이와 방 폭의 40%면 충분
+  const cap = b.W*0.4;
+  const placed = [];
+  const order = cats.slice().sort(()=>Math.random()-0.5);
+  for(const rc of order){
+    let pickSlot;
+    if(!placed.length){
+      // 첫 고양이는 가운데 쪽 칸에서
+      const mid = slots.slice().sort((p,q)=>Math.hypot(p.x-b.W/2,(p.y-(b.y0+b.y1)/2)*1.5)-Math.hypot(q.x-b.W/2,(q.y-(b.y0+b.y1)/2)*1.5));
+      pickSlot = mid[Math.floor(Math.random()*Math.min(4,mid.length))];
+    }else{
+      const sc = slots.map(s=>({s, v:Math.min(cap, ...placed.map(o=>Math.hypot(s.x-o.px,(s.y-o.py)*1.3))) + rnd(0,12)}));
+      sc.sort((p,q)=>q.v-p.v);
+      pickSlot = sc[0].s;
+    }
+    slots.splice(slots.indexOf(pickSlot),1);
+    rc.px = pickSlot.x; rc.py = pickSlot.y;
+    placed.push(rc);
+  }
+  // 칸 모양이 티 나지 않게 조금씩 흔들기 (겹치지 않을 때만)
+  for(const rc of placed){
+    const others = placed.filter(o=>o!==rc);
+    for(let k=0;k<20;k++){
+      const x = Math.min(b.x1,Math.max(b.x0, rc.px+rnd(-dx/2,dx/2)));
+      const y = Math.min(b.y1,Math.max(b.y0, rc.py+rnd(-dy/2,dy/2)));
+      if(spotScore(rc,x,y,others,1)>=0){ rc.px=x; rc.py=y; break; }
+    }
+  }
+  placed.forEach(rc=>{ rc.x = rc.px/b.W*100; rc.y = rc.py/b.H*100; });
+}
 function renderRoom(){
   roomCats.forEach(rc=>clearTimeout(rc.t));
   roomCats = [];
@@ -345,20 +418,23 @@ function renderRoom(){
   $('empty').hidden = rs.length>0;
   // 친한 순서로 ROOM_MAX 마리까지 방에
   const pick = rs.slice().sort((a,b)=>(recOf(b.slug).xp-recOf(a.slug).xp)).slice(0,ROOM_MAX);
-  pick.forEach((c,i)=>{
+  pick.forEach(c=>{
     const el = document.createElement('button');
     el.type='button'; el.className='cat';
     el.setAttribute('aria-label', c.name+' 돌보기');
-    const x = FLOOR.x0 + (FLOOR.x1-FLOOR.x0)*((i+0.5)/pick.length) + rnd(-4,4);
-    const y = rnd(FLOOR.y0+4, FLOOR.y1);
-    const rc = {slug:c.slug, el, x, y, t:0};
-    el.style.setProperty('--s', scaleOf(c.slug));
+    const rc = {slug:c.slug, el, s:scaleOf(c.slug), x:50, y:70, px:0, py:0, tw:40, t:0};
+    el.style.setProperty('--s', rc.s);
     el.innerHTML = '<div class="body">'+charHtml(c.slug,'sit')+'</div><span class="zz" aria-hidden="true">z</span>'+
       (heartsOf(recOf(c.slug).xp)>=5?BADGE:'')+'<span class="nm">'+esc(c.name)+'</span>';
-    place(rc);
     el.addEventListener('click',()=>openCat(c.slug));
     box.appendChild(el);
+    rc.tw = el.querySelector('.nm').offsetWidth || 40;   // 이름표 실제 너비
     roomCats.push(rc);
+  });
+  if(!roomCats.length) return;
+  layout(roomCats);
+  roomCats.forEach(rc=>{
+    place(rc);
     if(!reduceMotion) rc.t = setTimeout(()=>wander(rc), rnd(400,3000));
   });
 }
@@ -371,21 +447,58 @@ function setPose(rc,pose){
   const img = rc.el.querySelector('img.art');
   if(img) img.src = artSrc(rc.slug,pose);
 }
+// 걸어갈 곳 고르기: 도착점이 다른 고양이와 겹치지 않고, 가는 길에 다른 고양이를 스치지 않는 곳
+// (마땅한 곳이 없으면 null → 그 자리에서 쉰다)
+function pathPts(x0,y0,x1,y1,b){
+  const p=[]; for(let i=0;i<=6;i++){const t=i/6; p.push([(x0+(x1-x0)*t)/100*b.W, (y0+(y1-y0)*t)/100*b.H]);} return p;
+}
+function pickWalk(rc){
+  const b = roomBox();
+  const others = roomCats.filter(o=>o!==rc).map(o=>({o, pts: o.walkTo ? pathPts(o.walkTo.x0,o.walkTo.y0,o.x,o.y,b) : [[o.x/100*b.W, o.y/100*b.H]]}));
+  const cx = rc.x/100*b.W, cy = rc.y/100*b.H;
+  const cap = b.W*0.4;
+  let best = null, bestV = -1;
+  for(let k=0;k<14;k++){
+    const x = Math.min(b.x1,Math.max(b.x0, cx+rnd(-0.35,0.35)*b.W));
+    const y = Math.min(b.y1,Math.max(b.y0, cy+rnd(-0.22,0.22)*b.H));
+    if(Math.hypot(x-cx,y-cy) < 30) continue;          // 제자리 걸음은 빼기
+    const mine = pathPts(cx/b.W*100, cy/b.H*100, x/b.W*100, y/b.H*100, b);
+    let ok = true, near = Infinity;
+    for(const {o,pts} of others){
+      // 도착점: 상대가 지나는 길 전체와 떨어져 있어야 함
+      for(const [ox,oy] of pts){ if(closeness(rc,x,y,o,ox,oy)<1){ ok=false; break; } }
+      if(!ok) break;
+      // 가는 길: 잠깐 스치는 정도는 봐주되 바짝 붙지 않게
+      for(const [mx,my] of mine.slice(1,-1)){
+        for(const [ox,oy] of pts){ if(closeness(rc,mx,my,o,ox,oy)<0.7){ ok=false; break; } }
+        if(!ok) break;
+      }
+      if(!ok) break;
+      const [ex,ey] = pts[pts.length-1];
+      near = Math.min(near, Math.hypot(x-ex,(y-ey)*1.3));
+    }
+    if(!ok) continue;
+    const v = Math.min(near, cap) + rnd(0,20);
+    if(v>bestV){ bestV=v; best=[x/b.W*100, y/b.H*100]; }
+  }
+  return best;
+}
 // 천천히 걷다가, 가끔 앉거나 잔다
 function wander(rc){
   const el = rc.el;
   el.classList.remove('sleeping');
   const r = Math.random();
-  if(r<0.55){
-    const nx = Math.min(FLOOR.x1,Math.max(FLOOR.x0, rc.x+rnd(-30,30)));
-    const ny = Math.min(FLOOR.y1,Math.max(FLOOR.y0, rc.y+rnd(-14,14)));
+  const to = r<0.55 ? pickWalk(rc) : null;
+  if(to){
+    const [nx, ny] = to;                       // % 단위
     const dist = Math.hypot(nx-rc.x, (ny-rc.y)*1.4);
     const ms = Math.max(900, dist*110);
     el.classList.toggle('left', nx<rc.x);
     el.classList.add('walking'); setPose(rc,'walk');
     el.style.transitionDuration = ms+'ms';
+    rc.walkTo = {x0:rc.x, y0:rc.y};            // 걷는 동안 지나가는 길 (다른 고양이가 피함)
     rc.x=nx; rc.y=ny; place(rc);
-    rc.t = setTimeout(()=>{ el.classList.remove('walking'); setPose(rc,'sit'); rc.t=setTimeout(()=>wander(rc), rnd(1500,4000)); }, ms);
+    rc.t = setTimeout(()=>{ rc.walkTo=null; el.classList.remove('walking'); setPose(rc,'sit'); rc.t=setTimeout(()=>wander(rc), rnd(1500,4000)); }, ms);
   }else if(r<0.8){
     rc.t = setTimeout(()=>wander(rc), rnd(2500,5000));  // 앉아서 쉬기
   }else{
@@ -556,6 +669,7 @@ async function doCare(slug, kind){
 // ── 시작 ──
 async function start(){
   await Promise.all(residents().map(c=>probeArt(c.slug)));
+  try{ await document.fonts.ready; }catch(e){}   // 이름표 너비를 글꼴이 들어온 뒤에 잰다
   renderAll();
   const open = qs.get('open');
   if(open && dex[open]) openCat(open);
@@ -571,6 +685,9 @@ if(DEMO){
     const pick = (s,first,n)=>BY[s]?{[s]:{first,n}}:{};
     dex = {...pick('cheese',daysAgo(40),6), ...pick('kumi',daysAgo(21),3), ...pick('hotteok',daysAgo(9),2), ...pick('moa',daysAgo(4),1), ...pick('jeolmi',daysAgo(1),1),
            ...pick('fenner',daysAgo(15),2), ...pick('kongddeok',daysAgo(12),2), ...pick('sogo',daysAgo(7),1), ...pick('buweong',daysAgo(3),1), ...pick('shine',daysAgo(2),1)};
+    // ?n=3 처럼 주면 앞에서부터 그 마리 수만 (적을 때 모양 확인용)
+    const nOnly = parseInt(qs.get('n'),10);
+    if(nOnly>0) dex = Object.fromEntries(Object.entries(dex).slice(0,nOnly));
     house = {
       cheese:  {xp:104, day:today(),    fed:1, played:0, pets:2},   // 하트 5 (단짝), 오늘 돌봄
       kumi:    {xp:52,  day:daysAgo(1), fed:1, played:1, pets:3},   // 하트 3
