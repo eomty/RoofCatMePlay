@@ -29,8 +29,8 @@
     .demo-tag{align-self:flex-start;font-size:11.5px;font-weight:800;color:#1F5C70;background:var(--sky-pale);border-radius:6px;padding:2px 8px;}
 
     /* 방 */
-    /* 높이: 위 정보줄·아래 메뉴 사이에 꼭 맞게 (작은 폰에서 바닥을 넓힘). 큰 폰은 지금처럼 470 */
-    .room{position:relative;margin:0 12px;height:min(470px,58vh);height:clamp(360px,calc(100svh - 205px),470px);min-height:360px;border-radius:18px;overflow:hidden;border:3px solid #7A4A2E;background:#FBF0D9;}
+    /* 높이: 위 정보줄·아래 버튼 줄(부르기·누구냥)이 메뉴 위에 보이게. 큰 폰은 지금처럼 470 */
+    .room{position:relative;margin:0 12px;height:min(470px,52vh);height:clamp(330px,calc(100svh - 275px),470px);min-height:330px;border-radius:18px;overflow:hidden;border:3px solid #7A4A2E;background:#FBF0D9;}
     .wall{position:absolute;left:0;right:0;top:0;height:42%;background:#FBF0D9;background-image:repeating-linear-gradient(90deg,transparent 0 26px,rgba(226,169,59,.16) 26px 30px);}
     .wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:#C98B55;border-top:2.5px solid #7A4A2E;border-bottom:2.5px solid #7A4A2E;}
     .floor{position:absolute;left:0;right:0;bottom:0;top:42%;background:#E9C9A0;background-image:repeating-linear-gradient(0deg,transparent 0 34px,rgba(122,74,46,.18) 34px 36px);}
@@ -46,7 +46,8 @@
     .plant{position:absolute;left:3%;top:36%;width:13%;aspect-ratio:1/1.6;}
 
     /* 방 안의 고양이 */
-    .cat{--s:1;position:absolute;width:calc(84px*var(--s));height:calc(84px*var(--s));margin:calc(-84px*var(--s)) 0 0 calc(-42px*var(--s));padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition-property:left,top;transition-timing-function:linear;}
+    .cat{--s:1;position:absolute;width:calc(96px*var(--s));height:calc(96px*var(--s));margin:calc(-96px*var(--s)) 0 0 calc(-48px*var(--s));padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition-property:left,top,opacity;transition-timing-function:linear;}
+    .cat.out{opacity:0;transition:opacity .45s ease !important;pointer-events:none;}
     .cat:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:50%;}
     .cat .body{position:relative;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;}
     .cat .body::after{content:"";position:absolute;left:18%;right:18%;bottom:-3px;height:8px;border-radius:50%;background:rgba(122,74,46,.18);z-index:-1;}
@@ -68,6 +69,15 @@
     .empty p{font-size:13.5px;line-height:1.55;color:var(--ink-soft);word-break:keep-all;}
     .empty .rcm-btn{height:48px;font-size:15px;}
 
+    /* 방 아래 버튼 줄 (다른 고양이 부르기 / 그림자 누구냥) */
+    .bar{display:flex;gap:8px;padding:12px 12px 0;}
+    .bar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 8px;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    .bar button small{font-size:11.5px;font-weight:700;opacity:.9;}
+    .bar button:active{transform:scale(.97);}
+    .bar button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
+    .bar .swap{background:#FFF9EE;border:2px solid #C98B55;color:#5A3A24;}
+    .bar .quiz{background:var(--roof-btn);border:0;color:#fff;}
+
     /* 입주 고양이 목록 */
     .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:22px 16px 10px;}
     .sec-head .hint{font-size:12.5px;color:var(--ink-soft);text-align:right;}
@@ -78,6 +88,8 @@
     .mate .ph{width:58px;height:58px;border-radius:50%;overflow:hidden;border:2.5px solid #7A4A2E;background:#F0D9C4;display:flex;align-items:center;justify-content:center;}
     .mate .ph img{width:100%;height:100%;object-fit:cover;}
     .mate .ph img.art{object-fit:contain;background:#FBF0D9;}
+    .mate{position:relative;}
+    .mate .here{position:absolute;right:6px;top:6px;font-size:10.5px;font-weight:800;color:#1F5C70;background:var(--sky-pale);border-radius:6px;padding:1px 5px;}
     .mate .tn{font-size:14px;font-weight:800;color:var(--roof-text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
     .hearts{display:inline-flex;gap:1px;}
     .hearts svg{display:block;}
@@ -149,6 +161,41 @@
     .facts small{font-size:12px;color:var(--ink-soft);}
     .facts b{font-size:15px;color:var(--ink);}
 
+    /* 그림자 누구냥 (퀴즈) */
+    .qz-title{font-family:var(--font-display);font-weight:400;font-size:28px;line-height:1.15;color:var(--roof);text-align:center;}
+    .qz-dots{display:flex;justify-content:center;gap:7px;}
+    .qz-dots i{width:11px;height:11px;border-radius:50%;background:#F1E6D2;border:1.5px solid #C9B8A4;}
+    .qz-dots i.ok{background:#5BAE6A;border-color:#3D7A4A;}
+    .qz-dots i.no{background:#E8412A;border-color:#8A2B16;}
+    .qz-dots i.now{background:#fff;border:2.5px solid var(--roof-btn);}
+    .stage .who img.shadow{filter:brightness(0) opacity(.78);transition:filter .5s ease;}
+    .stage .who img.shadow.show{filter:none;}
+    .stage .who.big{width:180px;height:180px;}
+    .qz-q{font-size:15px;font-weight:800;color:var(--ink);text-align:center;}
+    .qz-opts{display:flex;flex-direction:column;gap:8px;}
+    .qz-opts button{height:54px;border-radius:14px;border:2px solid #EBD9BC;background:#FFF9EE;font-size:18px;font-weight:800;color:#5A3A24;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    .qz-opts button:active{transform:scale(.98);}
+    .qz-opts button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
+    .qz-opts button.ok{background:#E3F4E5;border-color:#5BAE6A;color:#235A30;}
+    .qz-opts button.no{background:#FDE7E2;border-color:#E8412A;color:#8A2B16;}
+    .qz-opts button:disabled{cursor:default;transform:none;}
+    .qz-res{min-height:44px;font-size:14px;line-height:1.55;text-align:center;color:var(--ink-soft);word-break:keep-all;}
+    .qz-res b{color:var(--roof-text);font-size:16px;}
+    .qz-res .tag{display:inline-block;margin-top:2px;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;}
+    .qz-res .tag.mine{background:#FFF3C4;color:#6E1A0E;}
+    .qz-res .tag.new{background:var(--sky-pale);color:#1F5C70;}
+    .qz-score{font-family:var(--font-display);font-weight:400;font-size:44px;line-height:1;color:var(--roof);text-align:center;}
+    .qz-sum{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;}
+    .qz-sum div{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:800;color:#5A3A24;}
+    .qz-sum img{width:100%;max-width:64px;aspect-ratio:1;object-fit:contain;}
+    .qz-sum span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .qz-sum em{font-style:normal;font-size:13px;}
+    .qz-box{padding:12px 14px;border-radius:12px;background:#F4EFE8;font-size:13.5px;line-height:1.6;text-align:center;color:var(--ink);word-break:keep-all;}
+    .qz-box b{color:var(--roof-text);}
+    .qz-box a{color:#1F5C70;font-weight:800;}
+    .qz-btns{display:flex;gap:8px;}
+    .qz-btns button{flex:1;}
+
     .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(100px);background:#4A3F3A;color:#FBF0D9;padding:14px 24px;border-radius:12px;font-size:14px;font-weight:700;z-index:2000;transition:transform .4s,opacity .4s;opacity:0;white-space:nowrap;pointer-events:none;max-width:92vw;overflow:hidden;text-overflow:ellipsis;}
     .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
     @media (prefers-reduced-motion:reduce){.panel,.cat .body,.stage .who,.fx,.lvup,.gain{animation:none !important}.cat{transition:none}}
@@ -189,8 +236,13 @@
     </div>
   </section>
 
+  <div class="bar">
+    <button type="button" class="swap" id="btn-swap" hidden>다른 고양이 부르기<small id="swap-sub"></small></button>
+    <button type="button" class="quiz" id="btn-quiz">그림자 누구냥?<small id="quiz-sub"></small></button>
+  </div>
+
   <div id="mates-wrap" hidden>
-    <div class="sec-head"><h2 class="rcm-h2">우리 집 고양이</h2><span class="hint">눌러서 돌봐주세요</span></div>
+    <div class="sec-head"><h2 class="rcm-h2">우리 집 고양이</h2><span class="hint" id="mates-hint">눌러서 돌봐주세요</span></div>
     <div class="list" id="list"></div>
   </div>
 </main>
@@ -218,7 +270,12 @@ const CARE = {
 const SHOP_XP = 10;                    // 매장에서 다시 찍기 (4단계에서 냥도감에 연결)
 const HEART_AT = [10,25,45,70,100];    // 하트 1~5개에 필요한 친밀도
 const TICKET_PER_HEART = 1;            // 하트 1개 오를 때마다 가챠권
-const ROOM_MAX = 12;                   // 방에 한 번에 돌아다니는 고양이 수 (나머지는 아래 목록)
+const ROOM_MAX = 5;                    // 방에 한 번에 돌아다니는 고양이 수 (2026-11-20 사장님: 5마리)
+const ROOM_FAV = 3;                    // 그중 '요즘 돌본·친한' 고양이 자리 (나머지 2자리는 날마다 바뀜)
+// 그림자 누구냥: 그림자를 보고 이름 고르기. 하루 첫 판만 보상
+const QUIZ_N = 5;                      // 문제 수
+const QUIZ_MINE = 2;                   // 그중 우리 집 고양이 문제 수 (나머지는 아직 못 만난 고양이 위주)
+const QUIZ_XP = 1;                     // 오늘 첫 판에서 맞힌 우리 집 고양이마다 친밀도
 /* ═════════════════════════════════════════════════════════ */
 
 const qs = new URLSearchParams(location.search);
@@ -248,6 +305,8 @@ function daysSince(s){
   const a=new Date(y,m-1,d), b=new Date(); b.setHours(0,0,0,0);
   return Math.round((b-a)/86400000);
 }
+// 이름 뒤 조사: 받침 있으면 a, 없으면 b (치즈가 / 호떡이)
+function josa(name,a,b){const ch=name.charCodeAt(name.length-1);return name+((ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28)?a:b);}
 function fmtDate(s){return s?s.replace(/-/g,'.'):'';}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 let toastT;
@@ -320,26 +379,36 @@ function renderTop(){
 }
 function renderList(){
   const rs = residents();
+  const many = rs.length>ROOM_MAX;
   $('mates-wrap').hidden = rs.length===0;
+  $('mates-hint').textContent = many ? '누르면 방으로 와요' : '눌러서 돌봐주세요';
   const g = $('list'); g.innerHTML='';
   rs.forEach(c=>{
     const h = heartsOf(recOf(c.slug).xp);
+    const here = many && roomCats.some(rc=>rc.slug===c.slug);
     const b = document.createElement('button');
     b.type='button'; b.className='mate';
-    b.setAttribute('aria-label', c.name+', 하트 '+h+'개, 돌보기');
-    b.innerHTML = (artOk[c.slug]?'<div class="ph"><img class="art" src="'+artSrc(c.slug,'sit')+'" alt=""></div>':photoHtml(c.slug))+
+    b.setAttribute('aria-label', c.name+', 하트 '+h+'개'+(here?', 방에 있어요':'')+', 돌보기');
+    b.innerHTML = (here?'<span class="here" aria-hidden="true">방</span>':'')+
+      (artOk[c.slug]?'<div class="ph"><img class="art" src="'+artSrc(c.slug,'sit')+'" alt=""></div>':photoHtml(c.slug))+
       '<span class="tn">'+esc(c.name)+'</span>'+heartsHtml(h);
-    b.addEventListener('click',()=>openCat(c.slug));
+    b.addEventListener('click',()=>{ callIn(c.slug); openCat(c.slug); });
     g.appendChild(b);
   });
+}
+function renderBar(){
+  const n = residents().length;
+  $('btn-swap').hidden = n<=ROOM_MAX;
+  $('swap-sub').textContent = '방 '+Math.min(n,ROOM_MAX)+' / 입주 '+n;
+  $('quiz-sub').textContent = quizDoneToday() ? '오늘 보상 받음 · 또 놀기' : '5문제 · 오늘 보상 남음';
 }
 
 // 방 안에서 움직이는 고양이
 // 발 위치는 방 크기 대비 %로 저장, 서로 떨어뜨리는 계산은 화면 px로 한다
-const CAT_PX = 84;          // .cat 기본 크기 (CSS와 같게)
+const CAT_PX = 96;          // .cat 기본 크기 (CSS와 같게)
 const TAG_GAP = 24;         // 발 아래 이름표가 차지하는 높이
-const GAP_X = 62;           // 옆 고양이와 최소 가로 간격 (배율 1 기준)
-const GAP_Y = 100;          // 앞뒤로 겹칠 때 뒤 고양이 이름표가 가리지 않을 세로 간격
+const GAP_X = 70;           // 옆 고양이와 최소 가로 간격 (배율 1 기준)
+const GAP_Y = 112;          // 앞뒤로 겹칠 때 뒤 고양이 이름표가 가리지 않을 세로 간격
 let roomCats = [];
 let gapK = 1;               // 방이 좁아 다 못 들어가면 간격을 줄이는 비율
 function rnd(a,b){return a+Math.random()*(b-a);}
@@ -423,27 +492,44 @@ function layout(cats){
   }
   cats.forEach((rc,i)=>{ rc.px=best[i][0]; rc.py=best[i][1]; gapK=best[i][2]; rc.x = rc.px/b.W*100; rc.y = rc.py/b.H*100; });
 }
+// 방에 들어올 고양이 고르기 (최대 ROOM_MAX)
+//  - ROOM_FAV 자리: 요즘 돌본 순 → 친밀도 높은 순 (손님이 아끼는 고양이)
+//  - 나머지 자리: 남은 고양이를 날짜로 섞어서 (매일 얼굴이 조금씩 바뀜)
+//  - 못 들어온 고양이는 waitQ 에 줄 서서 '다른 고양이 부르기'로 차례대로 들어옴
+let waitQ = [];
+function seedRnd(str){ let h=2166136261; for(const ch of str){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); } return ()=>{ h^=h<<13; h^=h>>>17; h^=h<<5; return ((h>>>0)%10000)/10000; }; }
+function pickRoom(){
+  const rs = residents();
+  const age = s=>{ const n=daysSince(recOf(s).day); return n===null?9999:n; };
+  const byFav = rs.slice().sort((a,b)=>age(a.slug)-age(b.slug) || recOf(b.slug).xp-recOf(a.slug).xp);
+  const fav = byFav.slice(0, Math.min(ROOM_FAV, ROOM_MAX));
+  const r = seedRnd(today()+(uid||'demo'));
+  const rest = byFav.slice(fav.length).map(c=>[r(),c]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+  const guests = rest.slice(0, ROOM_MAX-fav.length);
+  waitQ = rest.slice(guests.length).map(c=>c.slug);
+  // 먼저 들어온 고양이가 먼저 나간다 → 바뀌는 자리(guests)를 앞에 두어 친한 고양이는 오래 머묾
+  return guests.concat(fav).map(c=>c.slug);
+}
+function makeCat(slug){
+  const c = BY[slug];
+  const el = document.createElement('button');
+  el.type='button'; el.className='cat';
+  el.setAttribute('aria-label', c.name+' 돌보기');
+  const rc = {slug, el, s:scaleOf(slug), x:50, y:70, px:0, py:0, tw:40, t:0};
+  el.style.setProperty('--s', rc.s);
+  el.innerHTML = '<div class="body">'+charHtml(slug,'sit')+'</div><span class="zz" aria-hidden="true">z</span>'+
+    (heartsOf(recOf(slug).xp)>=5?BADGE:'')+'<span class="nm">'+esc(c.name)+'</span>';
+  el.addEventListener('click',()=>openCat(slug));
+  $('cats').appendChild(el);
+  rc.tw = el.querySelector('.nm').offsetWidth || 40;   // 이름표 실제 너비
+  return rc;
+}
 function renderRoom(){
   roomCats.forEach(rc=>clearTimeout(rc.t));
   roomCats = [];
-  const box = $('cats'); box.innerHTML='';
-  const rs = residents();
-  $('empty').hidden = rs.length>0;
-  // 친한 순서로 ROOM_MAX 마리까지 방에
-  const pick = rs.slice().sort((a,b)=>(recOf(b.slug).xp-recOf(a.slug).xp)).slice(0,ROOM_MAX);
-  pick.forEach(c=>{
-    const el = document.createElement('button');
-    el.type='button'; el.className='cat';
-    el.setAttribute('aria-label', c.name+' 돌보기');
-    const rc = {slug:c.slug, el, s:scaleOf(c.slug), x:50, y:70, px:0, py:0, tw:40, t:0};
-    el.style.setProperty('--s', rc.s);
-    el.innerHTML = '<div class="body">'+charHtml(c.slug,'sit')+'</div><span class="zz" aria-hidden="true">z</span>'+
-      (heartsOf(recOf(c.slug).xp)>=5?BADGE:'')+'<span class="nm">'+esc(c.name)+'</span>';
-    el.addEventListener('click',()=>openCat(c.slug));
-    box.appendChild(el);
-    rc.tw = el.querySelector('.nm').offsetWidth || 40;   // 이름표 실제 너비
-    roomCats.push(rc);
-  });
+  $('cats').innerHTML='';
+  $('empty').hidden = residents().length>0;
+  pickRoom().forEach(slug=>roomCats.push(makeCat(slug)));
   if(!roomCats.length) return;
   layout(roomCats);
   roomCats.forEach(rc=>{
@@ -451,6 +537,55 @@ function renderRoom(){
     if(!reduceMotion) rc.t = setTimeout(()=>wander(rc), rnd(400,3000));
   });
 }
+// 빈 자리 찾기: 다른 고양이(걷는 길 포함)와 겹치지 않는 곳 중 적당히 떨어진 곳
+function findSpot(rc){
+  const b = roomBox();
+  const others = roomCats.filter(o=>o!==rc).map(o=>({o, pts: o.walkTo ? pathPts(o.walkTo.x0,o.walkTo.y0,o.x,o.y,b) : [[o.x/100*b.W, o.y/100*b.H]]}));
+  let best=null, bestV=-Infinity;
+  for(let k=0;k<60;k++){
+    const x = rnd(b.x0,b.x1), y = rnd(b.y0,b.y1);
+    let worst = Infinity, near = Infinity;
+    for(const {o,pts} of others) for(const [ox,oy] of pts){
+      worst = Math.min(worst, closeness(rc,x,y,o,ox,oy));
+      near = Math.min(near, Math.hypot(x-ox,(y-oy)*1.3));
+    }
+    const v = worst>=1 ? 1000+Math.min(near,b.W*0.4)+rnd(0,20) : worst;   // 겹치지 않는 곳이 항상 먼저
+    if(v>bestV){ bestV=v; best=[x/b.W*100, y/b.H*100]; }
+  }
+  return best;
+}
+// 고양이 한 마리 들여보내기: 방 옆에서 걸어 들어온다. 꽉 차 있으면 가장 먼저 온 고양이가 나간다
+function callIn(slug){
+  if(!dex[slug] || roomCats.some(rc=>rc.slug===slug)) return false;
+  waitQ = waitQ.filter(s=>s!==slug);
+  if(roomCats.length>=ROOM_MAX){
+    const out = roomCats.shift();
+    clearTimeout(out.t);
+    out.el.classList.add('out');
+    setTimeout(()=>out.el.remove(), 480);
+    waitQ.push(out.slug);
+  }
+  const rc = makeCat(slug);
+  roomCats.push(rc);
+  const [tx,ty] = findSpot(rc);
+  const b = roomBox();
+  rc.x = (tx<50 ? b.x0 : b.x1)/b.W*100; rc.y = ty;    // 가까운 옆벽에서 시작
+  rc.el.style.transitionDuration = '0ms';
+  rc.el.style.opacity = '0';
+  place(rc);
+  void rc.el.offsetWidth;
+  rc.el.style.opacity = '';
+  if(reduceMotion){ rc.x=tx; place(rc); }
+  else walkTo(rc, tx, ty);
+  renderList(); renderBar();
+  return true;
+}
+function callNext(){
+  if(!waitQ.length) return;
+  const slug = waitQ[0];
+  if(callIn(slug)) toast(josa(BY[slug].name,'이가','가')+' 놀러 왔어요');
+}
+$('btn-swap').addEventListener('click', callNext);
 function place(rc){
   rc.el.style.left = rc.x+'%';
   rc.el.style.top = rc.y+'%';
@@ -496,6 +631,20 @@ function pickWalk(rc){
   }
   return best;
 }
+// (nx,ny)% 로 걸어가서 앉은 뒤 다시 돌아다니기
+function walkTo(rc, nx, ny){
+  const el = rc.el;
+  clearTimeout(rc.t);
+  const dist = Math.hypot(nx-rc.x, (ny-rc.y)*1.4);
+  const ms = Math.max(900, dist*110);
+  el.classList.remove('sleeping');
+  el.classList.toggle('left', nx<rc.x);
+  el.classList.add('walking'); setPose(rc,'walk');
+  el.style.transitionDuration = ms+'ms';
+  rc.walkTo = {x0:rc.x, y0:rc.y};            // 걷는 동안 지나가는 길 (다른 고양이가 피함)
+  rc.x=nx; rc.y=ny; place(rc);
+  rc.t = setTimeout(()=>{ rc.walkTo=null; el.classList.remove('walking'); setPose(rc,'sit'); rc.t=setTimeout(()=>wander(rc), rnd(1500,4000)); }, ms);
+}
 // 천천히 걷다가, 가끔 앉거나 잔다
 function wander(rc){
   const el = rc.el;
@@ -503,15 +652,7 @@ function wander(rc){
   const r = Math.random();
   const to = r<0.55 ? pickWalk(rc) : null;
   if(to){
-    const [nx, ny] = to;                       // % 단위
-    const dist = Math.hypot(nx-rc.x, (ny-rc.y)*1.4);
-    const ms = Math.max(900, dist*110);
-    el.classList.toggle('left', nx<rc.x);
-    el.classList.add('walking'); setPose(rc,'walk');
-    el.style.transitionDuration = ms+'ms';
-    rc.walkTo = {x0:rc.x, y0:rc.y};            // 걷는 동안 지나가는 길 (다른 고양이가 피함)
-    rc.x=nx; rc.y=ny; place(rc);
-    rc.t = setTimeout(()=>{ rc.walkTo=null; el.classList.remove('walking'); setPose(rc,'sit'); rc.t=setTimeout(()=>wander(rc), rnd(1500,4000)); }, ms);
+    walkTo(rc, to[0], to[1]);
   }else if(r<0.8){
     rc.t = setTimeout(()=>wander(rc), rnd(2500,5000));  // 앉아서 쉬기
   }else{
@@ -519,11 +660,12 @@ function wander(rc){
     rc.t = setTimeout(()=>wander(rc), rnd(5000,9000));
   }
 }
-function renderAll(){ renderTop(); renderRoom(); renderList(); }
+function renderAll(){ renderTop(); renderRoom(); renderList(); renderBar(); }
 
 // ── 시트 ──
-function openSheet(html){
+function openSheet(html, label){
   $('panel').innerHTML = html;
+  $('panel').setAttribute('aria-label', label||'고양이 돌보기');
   $('dim').classList.add('open');
   $('panel').setAttribute('tabindex','-1'); $('panel').focus({preventScroll:true});
 }
@@ -675,9 +817,178 @@ async function doCare(slug, kind){
     $('c-lv').innerHTML = '<div class="lvup">'+msgs.map(esc).join('<br>')+'</div>';
   }
   renderTop(); renderList();
-  // 방의 단짝 배지 갱신
-  if(after>=5 && before<5) renderRoom();
+  // 방의 단짝 배지 갱신 (방을 다시 고르지 않고 그 고양이에만 붙인다)
+  if(after>=5 && before<5) addBadge(slug);
 }
+function addBadge(slug){
+  const rc = roomCats.find(r=>r.slug===slug);
+  if(rc && !rc.el.querySelector('.bf')) rc.el.querySelector('.nm').insertAdjacentHTML('beforebegin', BADGE);
+}
+
+// ── 그림자 누구냥 ──
+// 고양이 그림을 그림자로 보여 주고 이름 3개 중 고르기. 5문제, 시간 제한 없음.
+// 우리 집 고양이 2문제 + 아직 못 만난 고양이 3문제 → 끝나면 '매장에서 찾아볼 고양이'로 이어진다.
+// 보상: 하루 첫 판에서 맞힌 우리 집 고양이마다 친밀도 +1 (house._quiz = {day, score} 로 하루 1번 확인)
+const quizDoneToday = () => !!(house._quiz && house._quiz.day===today());
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+let QZ = null;
+async function quizPool(){
+  await Promise.all(CATS.map(c=>probeArt(c.slug)));
+  // 이름이 같은 고양이는 하나만
+  const seen = new Set();
+  return CATS.filter(c=>artOk[c.slug] && !seen.has(c.name) && seen.add(c.name));
+}
+async function openQuiz(){
+  if(busy) return;
+  const pool = await quizPool();
+  if(pool.length<3){ toast('아직 그림이 준비된 고양이가 적어요'); return; }
+  const mine = shuffle(pool.filter(c=>dex[c.slug]));
+  const fresh = shuffle(pool.filter(c=>!dex[c.slug]));
+  let qs_ = mine.slice(0,QUIZ_MINE);
+  qs_ = qs_.concat(fresh.slice(0, QUIZ_N-qs_.length));
+  if(qs_.length<QUIZ_N) qs_ = qs_.concat(mine.slice(QUIZ_MINE, QUIZ_MINE+QUIZ_N-qs_.length));
+  const items = shuffle(qs_).map(c=>({
+    slug:c.slug,
+    pose: Math.random()<0.6?'sit':'walk',
+    opts: shuffle([c.slug, ...shuffle(pool.filter(o=>o.slug!==c.slug)).slice(0,2).map(o=>o.slug)]),
+    pick:null,
+  }));
+  QZ = {items, i:0, reward:!quizDoneToday()};
+  quizIntro();
+}
+function quizIntro(){
+  openSheet(
+    '<button type="button" class="x" id="q-close" aria-label="닫기">'+ICON_X+'</button>'+
+    '<div class="stage"><div class="who big"><img class="art shadow" src="'+artSrc(QZ.items[0].slug,'sit')+'" alt=""></div></div>'+
+    '<h3 class="qz-title">그림자 누구냥?</h3>'+
+    '<p class="pn-text">그림자를 보고 어떤 고양이인지 골라 주세요.<br>모두 '+QZ.items.length+'문제, 천천히 해도 돼요.</p>'+
+    '<div class="qz-box">'+(QZ.reward
+      ? '오늘 첫 판 보상: 맞힌 <b>우리 집 고양이</b>마다 <b>친밀도 +'+QUIZ_XP+'</b>'
+      : '오늘 보상은 받았어요. 그냥 즐겨요! (보상은 내일 다시)')+'</div>'+
+    '<button type="button" class="rcm-btn" id="q-go">시작하기</button>', '그림자 누구냥');
+  $('q-close').addEventListener('click',closeSheet);
+  $('q-go').addEventListener('click',quizAsk);
+}
+function quizDots(){
+  return '<div class="qz-dots" role="img" aria-label="'+QZ.items.length+'문제 중 '+(QZ.i+1)+'번째">'+
+    QZ.items.map((it,k)=>'<i class="'+(it.pick ? (it.pick===it.slug?'ok':'no') : (k===QZ.i?'now':''))+'"></i>').join('')+'</div>';
+}
+function quizAsk(){
+  const it = QZ.items[QZ.i];
+  openSheet(
+    '<button type="button" class="x" id="q-close" aria-label="닫기">'+ICON_X+'</button>'+
+    '<div class="stage"><div class="who big"><img class="art shadow" id="q-img" src="'+artSrc(it.slug,it.pose)+'" alt="고양이 그림자"'+(Math.random()<0.5?' style="transform:scaleX(-1)"':'')+'></div></div>'+
+    '<div id="q-dots">'+quizDots()+'</div>'+
+    '<p class="qz-q">'+(QZ.i+1)+'번. 이 그림자는 누구일까요?</p>'+
+    '<div class="qz-opts" id="q-opts">'+it.opts.map(s=>'<button type="button" data-s="'+s+'">'+esc(BY[s].name)+'</button>').join('')+'</div>'+
+    '<div class="qz-res" id="q-res" aria-live="polite"></div>'+
+    '<button type="button" class="rcm-btn" id="q-next" hidden></button>', '그림자 누구냥');
+  $('q-close').addEventListener('click',closeSheet);
+  $('q-opts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>quizPick(b.dataset.s)));
+}
+function quizPick(s){
+  const it = QZ.items[QZ.i];
+  if(it.pick) return;
+  it.pick = s;
+  const ok = s===it.slug, c = BY[it.slug];
+  $('q-opts').querySelectorAll('button').forEach(b=>{
+    b.disabled = true;
+    if(b.dataset.s===it.slug) b.classList.add('ok');
+    else if(b.dataset.s===s) b.classList.add('no');
+  });
+  const img = $('q-img'); img.classList.add('show'); img.alt = c.name;
+  $('q-dots').innerHTML = quizDots();
+  $('q-res').innerHTML = (ok ? '<b>정답! '+esc(c.name)+'</b>' : '아쉬워요. 정답은 <b>'+esc(c.name)+'</b>')+'<br>'+
+    (dex[it.slug] ? '<span class="tag mine">우리 집 고양이</span>' : '<span class="tag new">아직 못 만난 고양이 · 매장에 있어요</span>');
+  const last = QZ.i===QZ.items.length-1;
+  const nx = $('q-next');
+  nx.textContent = last ? '결과 보기' : '다음 문제';
+  nx.hidden = false;
+  nx.addEventListener('click', ()=>{ if(last) quizEnd(); else { QZ.i++; quizAsk(); } });
+  nx.focus({preventScroll:true});
+}
+// 보상 계산 (체험·실제 같은 규칙). d = {dex, house, tickets} → 바뀔 값
+function quizReward(d, rights, score, day){
+  const h = d.house||{};
+  const upd = {_quiz:{day, score}}, ups = [];
+  let gain = 0;
+  for(const s of rights){
+    if(!(d.dex||{})[s]) continue;
+    const cur = h[s] || {xp:0,day:'',fed:0,played:0,pets:0};
+    const rec = {xp:(cur.xp||0)+QUIZ_XP, day:cur.day||'', fed:cur.fed||0, played:cur.played||0, pets:cur.pets||0};
+    const g = Math.max(0, heartsOf(rec.xp)-heartsOf(cur.xp||0));
+    if(g>0) ups.push({slug:s, hearts:heartsOf(rec.xp), before:heartsOf(cur.xp||0)});
+    gain += g*TICKET_PER_HEART;
+    upd[s] = rec;
+  }
+  return {upd, ups, tickets:(d.tickets||0)+gain, gain};
+}
+async function saveQuiz(rights, score){
+  const day = today();
+  if(DEMO) return quizReward({dex, house, tickets}, rights, score, day);
+  const ref = fb.doc(fb.db,'users',uid);
+  let out = null;
+  await fb.runTransaction(fb.db, async tx=>{
+    const snap = await tx.get(ref);
+    if(!snap.exists()) throw new Error('NO_USER');
+    const d = snap.data();
+    if(((d.house||{})._quiz||{}).day===day){ out = {already:true, quiz:d.house._quiz}; return; }   // 다른 기기에서 이미 받음
+    const r = quizReward(d, rights, score, day);
+    const w = {};
+    for(const [k,v] of Object.entries(r.upd)) w['house.'+k] = v;
+    if(r.gain>0) w.tickets = r.tickets;
+    tx.update(ref, w);
+    out = r;
+  });
+  return out;
+}
+async function quizEnd(){
+  const its = QZ.items;
+  const score = its.filter(it=>it.pick===it.slug).length;
+  const rights = its.filter(it=>it.pick===it.slug && dex[it.slug]).map(it=>it.slug);
+  let rewardHtml;
+  if(QZ.reward){
+    busy = true;
+    let r = null;
+    try{ r = await saveQuiz(rights, score); }catch(e){ r = null; }
+    busy = false;
+    if(!r){
+      rewardHtml = '보상을 저장하지 못했어요. 네트워크를 확인해 주세요';
+    }else if(r.already){
+      house._quiz = r.quiz;
+      rewardHtml = '오늘 보상은 이미 받았어요. 내일 또 받아요';
+    }else{
+      Object.assign(house, r.upd);
+      tickets = r.tickets;
+      if(!DEMO) lsSet('rcm_gacha_tickets', String(tickets));
+      const got = Object.keys(r.upd).filter(k=>k!=='_quiz');
+      rewardHtml = got.length
+        ? '<b>'+got.map(s=>esc(BY[s].name)).join(' · ')+'</b> 친밀도 +'+QUIZ_XP
+        : '이번엔 맞힌 우리 집 고양이가 없어요. 오늘 보상은 끝났어요';
+      r.ups.forEach(u=>{
+        rewardHtml += '<br>'+esc(BY[u.slug].name)+' 하트 '+u.hearts+'개! 가챠권 +'+((u.hearts-u.before)*TICKET_PER_HEART)+'장';
+        if(u.hearts>=5 && u.before<5) addBadge(u.slug);
+      });
+      QZ.reward = false;
+    }
+    renderTop(); renderList(); renderBar();
+  }else{
+    rewardHtml = '오늘 보상은 받았어요. 내일 또 받아요';
+  }
+  const unmet = its.filter(it=>!dex[it.slug]).map(it=>BY[it.slug].name);
+  openSheet(
+    '<button type="button" class="x" id="q-close" aria-label="닫기">'+ICON_X+'</button>'+
+    '<h3 class="qz-title">그림자 누구냥? 결과</h3>'+
+    '<p class="qz-score">'+score+' / '+its.length+'</p>'+
+    '<div class="qz-sum">'+its.map(it=>'<div><img src="'+artSrc(it.slug,'sit')+'" alt=""><span>'+esc(BY[it.slug].name)+'</span><em aria-label="'+(it.pick===it.slug?'맞힘':'틀림')+'">'+(it.pick===it.slug?'⭕':'❌')+'</em></div>').join('')+'</div>'+
+    '<div class="qz-box">'+rewardHtml+'</div>'+
+    (unmet.length ? '<div class="qz-box">매장에서 찾아볼 고양이: <b>'+unmet.map(esc).join(' · ')+'</b><br>찍으면 우리 집에 입주해요 · <a href="dex.html">찾으러 가기</a></div>' : '')+
+    '<div class="qz-btns"><button type="button" class="rcm-btn ghost" id="q-close2">닫기</button><button type="button" class="rcm-btn" id="q-again">한 판 더</button></div>', '그림자 누구냥 결과');
+  $('q-close').addEventListener('click',closeSheet);
+  $('q-close2').addEventListener('click',closeSheet);
+  $('q-again').addEventListener('click',openQuiz);
+}
+$('btn-quiz').addEventListener('click',openQuiz);
 
 // ── 시작 ──
 async function start(){
