@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta name="color-scheme" content="light">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <title>루프캣미 하우스 — ROOF CAT ME PLAY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="rcm-theme.css?v=15">
+  <style>
+    html{color-scheme:light;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#fff;color:var(--ink);font-family:'Noto Sans KR',sans-serif;min-height:100vh;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px));}
+    .wrap{width:100%;max-width:480px;margin:0 auto;}
+    button{font-family:inherit;}
+    [hidden]{display:none !important;}
+
+    /* 위 정보줄 */
+    .top{display:flex;flex-direction:column;gap:8px;padding:14px 16px 10px;}
+    .top-row{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+    .brand{font-family:var(--font-display);font-size:24px;line-height:1.1;color:var(--roof);}
+    .home{font-size:12.5px;color:var(--ink-soft);text-decoration:underline;}
+    .nick{font-size:14px;font-weight:700;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .stats{display:flex;gap:6px;flex:none;}
+    .tk,.cnt{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;border-radius:999px;font-size:13px;font-weight:800;text-decoration:none;white-space:nowrap;}
+    .tk{background:var(--ivory);border:1.5px solid var(--gold);color:#8A2B16;}
+    .cnt{background:var(--sky-pale);border:1.5px solid var(--sky);color:#1F5C70;}
+    .demo-tag{align-self:flex-start;font-size:11.5px;font-weight:800;color:#1F5C70;background:var(--sky-pale);border-radius:6px;padding:2px 8px;}
+
+    /* 방 */
+    /* 높이: 위 정보줄·아래 버튼 줄(부르기·누구냥)이 메뉴 위에 보이게. 큰 폰은 지금처럼 470 */
+    .room{position:relative;margin:0 12px;height:min(470px,52vh);height:clamp(330px,calc(100svh - 275px),470px);min-height:330px;border-radius:18px;overflow:hidden;border:3px solid #7A4A2E;background:#FBF0D9;}
+    .wall{position:absolute;left:0;right:0;top:0;height:42%;background:#FBF0D9;background-image:repeating-linear-gradient(90deg,transparent 0 26px,rgba(226,169,59,.16) 26px 30px);}
+    .wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;background:#C98B55;border-top:2.5px solid #7A4A2E;border-bottom:2.5px solid #7A4A2E;}
+    .floor{position:absolute;left:0;right:0;bottom:0;top:42%;background:#E9C9A0;background-image:repeating-linear-gradient(0deg,transparent 0 34px,rgba(122,74,46,.18) 34px 36px);}
+    .win{position:absolute;top:12%;left:9%;width:30%;aspect-ratio:1/.82;border:3px solid #7A4A2E;border-radius:10px;background:linear-gradient(#D3EBF2 0 70%,#B8DDE8 70%);overflow:hidden;}
+    .win::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#7A4A2E;}
+    .win::after{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;background:#7A4A2E;}
+    .win .tiles{position:absolute;left:0;right:0;bottom:0;height:22%;background-color:#E4572E;background-image:radial-gradient(circle 8px at 50% 0,#E4572E 0,#E4572E 5.5px,#B8321D 6px,#B8321D 7px,#E4572E 7.5px);background-size:16px 8px;}
+    .frame{position:absolute;top:14%;right:12%;width:17%;aspect-ratio:1/1.15;border:3px solid #7A4A2E;border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;}
+    .frame svg{width:70%;height:auto;}
+    .shelf{position:absolute;top:30%;right:6%;width:30%;height:8px;background:#C98B55;border:2.5px solid #7A4A2E;border-radius:4px;}
+    .rug{position:absolute;left:14%;right:14%;bottom:8%;height:30%;border-radius:50%;background:#F4B9A6;border:3px solid #7A4A2E;box-shadow:inset 0 0 0 7px #F4B9A6,inset 0 0 0 9.5px #E8412A;}
+    .bed{position:absolute;right:5%;top:47%;width:24%;aspect-ratio:2/1;border-radius:50% 50% 46% 46%/40% 40% 60% 60%;background:#8EC5D6;border:3px solid #7A4A2E;box-shadow:inset 0 -9px 0 #5B98AD;}
+    .plant{position:absolute;left:3%;top:36%;width:13%;aspect-ratio:1/1.6;}
+
+    /* 방 안의 고양이 */
+    .cat{--s:1;position:absolute;width:calc(96px*var(--s));height:calc(96px*var(--s));margin:calc(-96px*var(--s)) 0 0 calc(-48px*var(--s));padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition-property:left,top,opacity;transition-timing-function:linear;}
+    .cat.out{opacity:0;transition:opacity .45s ease !important;pointer-events:none;}
+    .cat:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:50%;}
+    .cat .body{position:relative;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;}
+    .cat .body::after{content:"";position:absolute;left:18%;right:18%;bottom:-3px;height:8px;border-radius:50%;background:rgba(122,74,46,.18);z-index:-1;}
+    .cat img.art{width:100%;height:100%;object-fit:contain;}
+    .cat.left img.art{transform:scaleX(-1);}
+    .cat .ph{width:64px;height:64px;border-radius:50%;overflow:hidden;border:3px solid #7A4A2E;background:#F0D9C4;box-shadow:0 0 0 2.5px #fff;display:flex;align-items:center;justify-content:center;margin-bottom:4px;}
+    .cat .ph img{width:100%;height:100%;object-fit:cover;}
+    .cat.walking .body{animation:bob .42s ease-in-out infinite alternate;}
+    @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+    .cat .zz{position:absolute;right:2px;top:-2px;font-family:var(--font-display);font-size:16px;color:#5B98AD;opacity:0;}
+    .cat.sleeping .zz{animation:zz 2s ease-in-out infinite;}
+    @keyframes zz{0%{opacity:0;transform:translate(0,4px)}40%{opacity:1}100%{opacity:0;transform:translate(6px,-10px)}}
+    .cat .nm{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);font-size:11.5px;font-weight:800;color:#5A3A24;background:rgba(255,255,255,.82);border-radius:999px;padding:1px 8px;white-space:nowrap;}
+    .cat .bf{position:absolute;left:4px;top:2px;width:22px;height:22px;}
+
+    /* 빈 하우스 */
+    .empty{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:82%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 16px;border-radius:16px;background:rgba(255,255,255,.92);border:2px dashed #C98B55;text-align:center;}
+    .empty b{font-family:var(--font-display);font-weight:400;font-size:22px;color:var(--roof);line-height:1.3;word-break:keep-all;}
+    .empty p{font-size:13.5px;line-height:1.55;color:var(--ink-soft);word-break:keep-all;}
+    .empty .rcm-btn{height:48px;font-size:15px;}
+
+    /* 방 아래 버튼 줄 (다른 고양이 부르기 / 사진 보고 누구냥 / 깃털 놀이) */
+    .bar{display:flex;gap:6px;padding:12px 12px 0;}
+    .bar button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 6px;border-radius:14px;font-size:14.5px;font-weight:800;line-height:1.2;text-align:center;word-break:keep-all;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    .bar button small{font-size:11px;font-weight:700;opacity:.9;}
+    .bar .toy{background:#8EC5D6;border:2px solid #5B98AD;color:#1F3F4A;}
+
+    /* 깃털 놀이: 방을 문지르면 깃털이 따라오고 고양이가 쫓아간다 */
+    .room.toying{touch-action:none;cursor:none;-webkit-user-select:none;user-select:none;}
+    .room.toying .cat{transition:none !important;cursor:none;}
+    .room.toying .cat.chase .body{animation:dash .26s ease-in-out infinite alternate;}
+    @keyframes dash{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-9px) rotate(2deg)}}
+    .feather{position:absolute;z-index:200;width:64px;height:64px;margin:-40px 0 0 -32px;pointer-events:none;transform-origin:32px 0;animation:sway 1.1s ease-in-out infinite alternate;}
+    @keyframes sway{from{transform:rotate(-14deg)}to{transform:rotate(12deg)}}
+    .toy-top{position:absolute;left:0;right:0;top:0;z-index:300;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 12px;pointer-events:none;}
+    .toy-top span{font-size:13px;font-weight:800;color:#5A3A24;background:rgba(255,255,255,.9);border-radius:999px;padding:5px 12px;word-break:keep-all;}
+    .toy-top button{pointer-events:auto;flex:none;height:44px;padding:0 16px;border-radius:999px;border:2px solid #7A4A2E;background:#fff;font-size:15px;font-weight:800;color:#5A3A24;cursor:pointer;}
+    .toy-top button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
+    .pop-heart{position:absolute;z-index:250;pointer-events:none;margin:0 0 0 -13px;animation:float 1.4s ease-out both;}
+    .bar button:active{transform:scale(.97);}
+    .bar button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
+    .bar .swap{background:#FFF9EE;border:2px solid #C98B55;color:#5A3A24;}
+    .bar .quiz{background:var(--roof-btn);border:0;color:#fff;}
+
+    /* 입주 고양이 목록 */
+    .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:22px 16px 10px;}
+    .sec-head .hint{font-size:12.5px;color:var(--ink-soft);text-align:right;}
+    .list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 16px 24px;}
+    .mate{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:14px;background:#FFF9EE;border:1.5px solid #EBD9BC;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;}
+    .mate:active{transform:scale(.97);}
+    .mate:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
+    .mate .ph{width:58px;height:58px;border-radius:50%;overflow:hidden;border:2.5px solid #7A4A2E;background:#F0D9C4;display:flex;align-items:center;justify-content:center;}
+    .mate .ph img{width:100%;height:100%;object-fit:cover;}
+    .mate .ph img.art{object-fit:contain;background:#FBF0D9;}
+    .mate{position:relative;}
+    .mate .here{position:absolute;right:6px;top:6px;font-size:10.5px;font-weight:800;color:#1F5C70;background:var(--sky-pale);border-radius:6px;padding:1px 5px;}
+    .mate .tn{font-size:14px;font-weight:800;color:var(--roof-text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .hearts{display:inline-flex;gap:1px;}
+    .hearts svg{display:block;}
+
+    /* 아래 메뉴 */
+    .nav{position:fixed;left:0;right:0;bottom:0;z-index:900;background:#fff;border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);}
+    .nav ul{list-style:none;max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);}
+    .nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:64px;font-size:12px;font-weight:700;color:var(--ink-soft);text-decoration:none;-webkit-tap-highlight-color:transparent;}
+    .nav a[aria-current="page"]{color:var(--roof-text);}
+    .nav a:focus-visible{outline:3px solid var(--sky);outline-offset:-3px;}
+
+    .foot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 20px 18px;}
+    .foot b{font-family:var(--font-display);font-weight:400;font-size:18px;color:var(--roof);}
+    .foot span{font-size:12px;color:var(--ink-soft);}
+
+    /* 시트 */
+    .dim{position:fixed;inset:0;background:rgba(40,28,22,.62);z-index:1000;display:none;align-items:flex-end;justify-content:center;}
+    .dim.open{display:flex;}
+    .panel:focus{outline:none;}
+    .panel{position:relative;width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;animation:sheetUp .25s ease both;}
+    @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+    .x{position:absolute;right:12px;top:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;}
+    .x:focus-visible{outline:3px solid var(--sky);}
+    .stage{position:relative;height:210px;margin:-20px -20px 0;border-radius:20px 20px 0 0;background:#FBF0D9;background-image:repeating-linear-gradient(90deg,transparent 0 26px,rgba(226,169,59,.16) 26px 30px);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;}
+    .stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:58px;background:#E9C9A0;border-top:3px solid #7A4A2E;}
+    .stage .who{position:relative;z-index:1;width:180px;height:180px;margin-bottom:14px;display:flex;align-items:flex-end;justify-content:center;}
+    .stage .who.has-art{width:calc(160px*var(--s,1));height:calc(160px*var(--s,1));}
+    .stage .who img.art{width:100%;height:100%;object-fit:contain;}
+    .stage .who .ph{width:150px;height:150px;border-radius:50%;overflow:hidden;border:4px solid #7A4A2E;background:#F0D9C4;box-shadow:0 0 0 4px #fff;display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
+    .stage .who .ph img{width:100%;height:100%;object-fit:cover;}
+    .stage.eat .who{animation:eat .32s ease-in-out 5 alternate;}
+    @keyframes eat{from{transform:translateY(0) rotate(0)}to{transform:translateY(6px) rotate(-3deg)}}
+    .stage.pet .who{animation:purr .14s linear 10 alternate;}
+    @keyframes purr{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}
+    .stage.play .who{animation:hop .4s ease-out 4 alternate;}
+    @keyframes hop{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+    .fx{position:absolute;z-index:2;pointer-events:none;}
+    .fx.bowl{left:50%;bottom:8px;margin-left:30px;animation:pop .2s ease-out both;}
+    .fx.ball{bottom:10px;left:-40px;animation:roll 1.6s ease-in-out both;}
+    @keyframes roll{0%{left:-40px;transform:rotate(0)}55%{left:62%;transform:rotate(540deg)}100%{left:56%;transform:rotate(620deg)}}
+    .fx.heart{left:50%;bottom:120px;animation:float 1.4s ease-out both;}
+    @keyframes float{from{opacity:0;transform:translate(0,10px) scale(.6)}25%{opacity:1}to{opacity:0;transform:translate(var(--dx,0),-70px) scale(1.1)}}
+    @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+    .gain{position:absolute;left:50%;top:22px;transform:translateX(-50%);z-index:3;padding:4px 12px;border-radius:999px;background:#fff;border:2px solid var(--roof-btn);font-size:14px;font-weight:800;color:var(--roof-text);animation:pop .25s ease-out both;}
+
+    .info-no{text-align:center;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--roof-text);}
+    .info-nm{font-family:var(--font-display);font-weight:400;font-size:32px;line-height:1.1;color:var(--roof);text-align:center;display:flex;align-items:center;justify-content:center;gap:8px;}
+    .bff{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:#FFF3C4;border:1.5px solid var(--gold);font-family:'Noto Sans KR',sans-serif;font-size:12px;font-weight:800;color:#6E1A0E;}
+    .hrow{display:flex;flex-direction:column;align-items:center;gap:6px;}
+    .hrow .hearts svg{width:26px;height:26px;}
+    .xpbar{width:min(240px,80%);height:8px;border-radius:4px;background:#F1E6D2;overflow:hidden;}
+    .xpbar i{display:block;height:100%;background:#E8412A;border-radius:4px;transition:width .5s ease;}
+    .xpnote{font-size:12px;color:var(--ink-soft);}
+    .mood{align-self:center;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#F4EFE8;font-size:14px;font-weight:700;color:var(--ink);}
+    .care{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+    .care button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:76px;border:0;border-radius:14px;background:var(--roof-btn);color:#fff;font-size:15px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    .care button small{font-size:11.5px;font-weight:700;opacity:.92;}
+    .care button:active{transform:scale(.97);}
+    .care button:disabled{background:#F4EFE8;border:1.5px solid var(--line);color:#6F655D;cursor:default;transform:none;}
+    .care button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
+    .care-note{font-size:12.5px;line-height:1.55;color:var(--ink-soft);text-align:center;word-break:keep-all;}
+    .care-note b{color:var(--roof-text);}
+    .lvup{padding:12px 14px;border-radius:12px;background:#FFF3C4;border:1.5px solid var(--gold);font-size:14px;font-weight:800;color:#6E1A0E;text-align:center;line-height:1.55;word-break:keep-all;animation:pop .3s ease-out both;}
+    .pn-text{font-size:14.5px;line-height:1.65;color:var(--ink-soft);text-align:center;word-break:keep-all;}
+    .chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;}
+    .chips span{font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:rgba(74,63,58,.08);color:#5B4F48;}
+    .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .facts div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:#F4EFE8;}
+    .facts small{font-size:12px;color:var(--ink-soft);}
+    .facts b{font-size:15px;color:var(--ink);}
+
+    /* 사진 보고 누구냥 (퀴즈) */
+    .stage.photo{height:230px;align-items:center;}
+    .stage.photo::before{display:none;}
+    .stage .pic{position:relative;z-index:1;height:206px;aspect-ratio:3/4;border-radius:14px;overflow:hidden;border:4px solid #7A4A2E;background:#F0D9C4;box-shadow:0 0 0 4px #fff;}
+    .stage .pic img{width:100%;height:100%;object-fit:cover;display:block;}
+    .qz-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+    .qz-cards button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 8px;border-radius:14px;border:2.5px solid #EBD9BC;background:#FFF9EE;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    .qz-cards img{width:100%;aspect-ratio:1;object-fit:contain;}
+    .qz-cards span{min-height:20px;font-size:14px;font-weight:800;color:#5A3A24;}
+    .qz-cards button:active{transform:scale(.97);}
+    .qz-cards button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
+    .qz-cards button.ok{background:#E3F4E5;border-color:#5BAE6A;}
+    .qz-cards button.no{background:#FDE7E2;border-color:#E8412A;}
+    .qz-cards button.dim2{opacity:.45;}
+    .qz-cards button:disabled{cursor:default;transform:none;}
+    .qz-title{font-family:var(--font-display);font-weight:400;font-size:28px;line-height:1.15;color:var(--roof);text-align:center;}
+    .qz-dots{display:flex;justify-content:center;gap:7px;}
+    .qz-dots i{width:11px;height:11px;border-radius:50%;background:#F1E6D2;border:1.5px solid #C9B8A4;}
+    .qz-dots i.ok{background:#5BAE6A;border-color:#3D7A4A;}
+    .qz-dots i.no{background:#E8412A;border-color:#8A2B16;}
+    .qz-dots i.now{background:#fff;border:2.5px solid var(--roof-btn);}
+    .qz-q{font-size:15px;font-weight:800;color:var(--ink);text-align:center;}
+    .qz-opts{display:flex;flex-direction:column;gap:8px;}
+    .qz-opts button{height:54px;border-radius:14px;border:2px solid #EBD9BC;background:#FFF9EE;font-size:18px;font-weight:800;color:#5A3A24;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    .qz-opts button:active{transform:scale(.98);}
+    .qz-opts button:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
+    .qz-opts button.ok{background:#E3F4E5;border-color:#5BAE6A;color:#235A30;}
+    .qz-opts button.no{background:#FDE7E2;border-color:#E8412A;color:#8A2B16;}
+    .qz-opts button:disabled{cursor:default;transform:none;}
+    .qz-res{min-height:44px;font-size:14px;line-height:1.55;text-align:center;color:var(--ink-soft);word-break:keep-all;}
+    .qz-res b{color:var(--roof-text);font-size:16px;}
+    .qz-res .tag{display:inline-block;margin-top:2px;font-size:12px;font-weight:800;border-radius:6px;padding:1px 7px;}
+    .qz-res .tag.mine{background:#FFF3C4;color:#6E1A0E;}
+    .qz-res .tag.new{background:var(--sky-pale);color:#1F5C70;}
+    .qz-score{font-family:var(--font-display);font-weight:400;font-size:44px;line-height:1;color:var(--roof);text-align:center;}
+    .qz-sum{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;}
+    .qz-sum div{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:800;color:#5A3A24;}
+    .qz-sum img{width:100%;max-width:64px;aspect-ratio:1;object-fit:contain;}
+    .qz-sum span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .qz-sum em{font-style:normal;font-size:13px;}
+    .qz-box{padding:12px 14px;border-radius:12px;background:#F4EFE8;font-size:13.5px;line-height:1.6;text-align:center;color:var(--ink);word-break:keep-all;}
+    .qz-box b{color:var(--roof-text);}
+    .qz-box a{color:#1F5C70;font-weight:800;}
+    .qz-btns{display:flex;gap:8px;}
+    .qz-btns button{flex:1;}
+
+    .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(100px);background:#4A3F3A;color:#FBF0D9;padding:14px 24px;border-radius:12px;font-size:14px;font-weight:700;z-index:2000;transition:transform .4s,opacity .4s;opacity:0;white-space:nowrap;pointer-events:none;max-width:92vw;overflow:hidden;text-overflow:ellipsis;}
+    .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+    @media (prefers-reduced-motion:reduce){.panel,.cat .body,.stage .who,.fx,.lvup,.gain,.feather,.cat.chase .body{animation:none !important}.cat{transition:none}}
+  </style>
+</head>
+<body>
+
+<main class="wrap">
+  <header class="top">
+    <div class="top-row">
+      <h1 class="brand">루프캣미 하우스</h1>
+      <a class="home" href="hub.html">메인으로</a>
+    </div>
+    <div class="top-row">
+      <p class="nick" id="hdr-nick"></p>
+      <div class="stats">
+        <a class="tk" href="gacha.html" aria-label="가챠권, 냥가챠로 이동">가챠권 <span id="tk-n">0</span>장</a>
+        <span class="cnt">입주 <span id="in-n">0</span> / <span id="in-all">43</span></span>
+      </div>
+    </div>
+    <span class="demo-tag" id="demo-tag" hidden>체험 모드 · 저장되지 않아요</span>
+  </header>
+
+  <section class="room" id="room" aria-label="내 하우스">
+    <div class="wall"></div>
+    <div class="win"><div class="tiles"></div></div>
+    <div class="shelf"></div>
+    <div class="frame"><svg viewBox="0 0 48 48" fill="none" stroke="#7A4A2E" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M10 22 L12 7 L22 14 Q24 13.6 26 14 L36 7 L38 22 Q40 33 24 40 Q8 33 10 22Z" fill="#F6C9A0"/><circle cx="18" cy="24" r="1.6" fill="#7A4A2E"/><circle cx="30" cy="24" r="1.6" fill="#7A4A2E"/></svg></div>
+    <svg class="plant" viewBox="0 0 40 64" aria-hidden="true"><path d="M20 40 C8 34 4 20 10 10 C16 18 18 28 20 40Z M20 40 C32 34 36 20 30 8 C24 18 22 28 20 40Z M20 40 C18 26 20 14 20 4 C22 14 22 26 20 40Z" fill="#8BB77A" stroke="#7A4A2E" stroke-width="2.5" stroke-linejoin="round"/><path d="M9 40 H31 L28 62 H12Z" fill="#E4572E" stroke="#7A4A2E" stroke-width="2.5" stroke-linejoin="round"/></svg>
+    <div class="floor"></div>
+    <div class="rug"></div>
+    <div class="bed"></div>
+    <div id="cats"></div>
+    <div class="empty" id="empty" hidden>
+      <b>아직 빈 방이에요</b>
+      <p>매장에서 첫 고양이를 찾아보세요.<br>사진을 찍으면 그 고양이가 이 방에 입주해요.</p>
+      <a class="rcm-btn" href="dex.html">찾으러 가기</a>
+    </div>
+  </section>
+
+  <div class="bar">
+    <button type="button" class="swap" id="btn-swap" hidden>다른 고양이 부르기<small id="swap-sub"></small></button>
+    <button type="button" class="quiz" id="btn-quiz">사진 보고 누구냥?<small id="quiz-sub"></small></button>
+    <button type="button" class="toy" id="btn-toy" hidden>깃털 놀이<small id="toy-sub"></small></button>
+  </div>
+
+  <div id="mates-wrap" hidden>
+    <div class="sec-head"><h2 class="rcm-h2">우리 집 고양이</h2><span class="hint" id="mates-hint">눌러서 돌봐주세요</span></div>
+    <div class="list" id="list"></div>
+  </div>
+</main>
+
+<div class="foot"><b>ROOF_CAT_ME PLAY</b><span>루프캣미 매장에서 즐기는 미니게임</span></div>
+
+<nav class="nav" aria-label="하우스 메뉴"><ul>
+  <li><a href="house.html" aria-current="page" id="nav-house"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>하우스</a></li>
+  <li><a href="dex.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>찾으러 가기</a></li>
+  <li><a href="dex.html#dgrid"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>도감</a></li>
+  <li><a href="gacha.html"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><circle cx="12" cy="12" r="2.6" fill="#fff"/></svg>가챠</a></li>
+</ul></nav>
+
+<div class="dim" id="dim"><div class="panel" id="panel" role="dialog" aria-modal="true" aria-label="고양이 돌보기"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+/* ═══ 설정값 ═════════════════════════════════════════════════ */
+// 돌보기 규칙 (설계안 3번)
+const CARE = {
+  feed: {label:'밥 주기',   xp:2, max:1, key:'fed',    done:'오늘 밥 먹었어요'},
+  play: {label:'공놀이',    xp:2, max:1, key:'played', done:'오늘 공놀이 했어요'},   // 한 마리와 1:1 (방 전체 '깃털 놀이'와 구분)
+  pet:  {label:'쓰다듬기',  xp:1, max:3, key:'pets',   done:'오늘 실컷 쓰다듬었어요'},
+};
+const SHOP_XP = 10;                    // 매장에서 다시 찍기 (4단계에서 냥도감에 연결)
+const HEART_AT = [10,25,45,70,100];    // 하트 1~5개에 필요한 친밀도
+const TICKET_PER_HEART = 1;            // 하트 1개 오를 때마다 가챠권
+const ROOM_MAX = 5;                    // 방에 한 번에 돌아다니는 고양이 수 (2026-11-20 사장님: 5마리)
+const ROOM_FAV = 3;                    // 그중 '요즘 돌본·친한' 고양이 자리 (나머지 2자리는 날마다 바뀜)
+// 사진 보고 누구냥: 매장 사진을 보고 캐릭터 그림 3마리 중 고르기. 하루 첫 판만 보상
+const QUIZ_N = 5;                      // 문제 수
+const QUIZ_MINE = 2;                   // 그중 우리 집 고양이 문제 수 (나머지는 아직 못 만난 고양이 위주)
+const QUIZ_XP = 1;                     // 오늘 첫 판에서 맞힌 우리 집 고양이마다 친밀도
+// 보기 3마리는 털색 묶음이 서로 다르게 (그림 23마리 기준, 2026-11-20 팀장이 그림 보고 나눔)
+// 새 고양이 그림이 들어오면 여기에 넣는다. 없는 고양이는 퀴즈 보기에 안 나온다
+const FUR = {
+  cream: ['kkingkang','rechel','shine','jeolmi','cheese','hotteok'],          // 크림·주황
+  gray:  ['berry','blue','flash'],                                             // 회색 단색
+  tabby: ['geumdong','geumbyeol','buweong','sogo','fenner','mungyi','silver'], // 줄무늬·은색 긴털
+  light: ['baekseol','andy','yeobi','hosi'],                                   // 흰색·얼굴만 진한 포인트
+  patch: ['circle','kongddeok'],                                               // 흰 바탕 얼룩
+  black: ['kumi'],                                                             // 검정
+};
+const FUR_NEAR = [['gray','tabby'],['cream','light'],['patch','tabby']];   // 이 두 묶음도 서로 헷갈리니 같이 내지 않는다
+// 깃털 놀이: 방을 문지르면 깃털이 따라오고 고양이가 쫓아온다. 하루 1번, 같이 논 우리 집 고양이 친밀도 +1
+const TOY_XP = 1;
+const TOY_HEART_S = 3.5;               // 깃털 가까이서 이만큼(초) 놀면 하트 뿅
+/* ═════════════════════════════════════════════════════════ */
+
+const qs = new URLSearchParams(location.search);
+const DEMO = qs.get('demo')==='1';
+
+// ── 고양이 명단 ──
+let _catsData;
+try{
+  _catsData = await (await fetch('cats.json?v=1',{cache:'no-cache'})).json();
+}catch(e){
+  document.body.innerHTML='<p style="padding:40px 20px;text-align:center;font-family:sans-serif;color:#4A3F3A">고양이 명단(cats.json)을 불러오지 못했어요.<br>새로고침해 주세요.</p>';
+  throw e;
+}
+const CATS  = _catsData.cats.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+const TOTAL = CATS.length;
+const NO    = Object.fromEntries(CATS.map((c,i)=>[c.slug,i+1]));
+const BY    = Object.fromEntries(CATS.map(c=>[c.slug,c]));
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function today(){return ymd(new Date());}
+function daysAgo(n){const d=new Date();d.setDate(d.getDate()-n);return ymd(d);}
+function daysSince(s){
+  if(!s) return null;
+  const [y,m,d]=s.split('-').map(Number);
+  const a=new Date(y,m-1,d), b=new Date(); b.setHours(0,0,0,0);
+  return Math.round((b-a)/86400000);
+}
+// 이름 뒤 조사: 받침 있으면 a, 없으면 b (치즈가 / 호떡이)
+function josa(name,a,b){const ch=name.charCodeAt(name.length-1);return name+((ch>=0xAC00&&ch<=0xD7A3&&(ch-0xAC00)%28)?a:b);}
+function fmtDate(s){return s?s.replace(/-/g,'.'):'';}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── 상태 ──
+let uid=null, user={}, dex={}, tickets=0, house={};
+let fb=null; // Firebase 함수 모음 (체험 모드에서는 null)
+
+// ── 계산 (하트·기분은 저장하지 않고 xp·날짜로 계산) ──
+function heartsOf(xp){let h=0;for(const t of HEART_AT){if(xp>=t)h++;}return h;}
+function recOf(slug){return house[slug]||{xp:0,day:'',fed:0,played:0,pets:0};}
+// 오늘 기준 돌보기 횟수 (날짜가 바뀌면 0부터)
+function usedToday(rec,kind){return rec.day===today() ? (rec[CARE[kind].key]||0) : 0;}
+function moodOf(slug){
+  const rec = recOf(slug);
+  // 아직 돌본 적 없으면 처음 만난 날 기준
+  const n = daysSince(rec.day || (dex[slug]&&dex[slug].first) || '');
+  if(n===null) return '보통이에요';
+  if(n<=0) return '신났어요';
+  if(n<=2) return '보통이에요';
+  return '보고 싶어해요';
+}
+// 돌보기 1번 적용 → 새 기록 (한도 넘으면 null)
+function applyCare(rec, kind, day){
+  const r = {xp:rec.xp||0, day:rec.day||'', fed:rec.fed||0, played:rec.played||0, pets:rec.pets||0};
+  if(r.day!==day){ r.day=day; r.fed=0; r.played=0; r.pets=0; }
+  const k = CARE[kind];
+  if(r[k.key]>=k.max) return null;
+  r[k.key]++;
+  r.xp += k.xp;
+  return r;
+}
+const residents = () => CATS.filter(c=>dex[c.slug]);
+
+// ── 그림: images/house/<slug>/walk.webp·sit.webp, 없으면 사진을 동그랗게 ──
+// 그림은 모두 '일반 고양이' 크기로 그려 두고, 크고 작은 차이는 배율로만 낸다 (사장님 확정값)
+const ART_SCALE = {fenner:1.2, kongddeok:0.8, jeolmi:0.9, sogo:0.9, buweong:0.9};
+const scaleOf = slug => artOk[slug] ? (ART_SCALE[slug]||1) : 1;
+const artSrc = (slug,pose) => 'images/house/'+slug+'/'+pose+'.webp';
+const artOk = {}; // slug → true/false
+function probeArt(slug){
+  if(slug in artOk) return Promise.resolve(artOk[slug]);
+  return new Promise(res=>{
+    const im = new Image();
+    im.onload = ()=>{artOk[slug]=true;res(true);(new Image()).src=artSrc(slug,'walk');}; // 걷는 그림 미리 받아 두기
+    im.onerror = ()=>{artOk[slug]=false;res(false);};
+    im.src = artSrc(slug,'sit');
+  });
+}
+const ICON_CAT = '<svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="rgba(74,63,58,.45)" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M10 22 L12 7 L22 14 Q24 13.6 26 14 L36 7 L38 22 Q40 33 24 40 Q8 33 10 22Z"/><circle cx="18" cy="24" r="1.6"/><circle cx="30" cy="24" r="1.6"/></svg>';
+function photoHtml(slug){return '<div class="ph">'+ICON_CAT.replace('<svg ','<svg style="position:absolute" ')+'<img src="images/cats/'+slug+'.webp" alt="" style="position:relative" onerror="this.remove()"></div>';}
+function charHtml(slug,pose){
+  return artOk[slug] ? '<img class="art" src="'+artSrc(slug,pose)+'" alt="" decoding="async">' : photoHtml(slug);
+}
+
+const HEART_ON  = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 7.8 6.3Z" fill="#E8412A" stroke="#7A4A2E" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const HEART_OFF = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 7.8 6.3Z" fill="#F1E6D2" stroke="#C9B8A4" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+function heartsHtml(n){return '<span class="hearts" role="img" aria-label="하트 '+n+'개 / 5개">'+HEART_ON.repeat(n)+HEART_OFF.repeat(5-n)+'</span>';}
+const BADGE = '<svg class="bf" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFF3C4" stroke="#E2A93B" stroke-width="2"/><path d="M12 17.5 7.4 13A2.9 2.9 0 0 1 12 9.4a2.9 2.9 0 0 1 4.6 3.6Z" fill="#E8412A"/></svg>';
+
+// ── 화면 그리기 ──
+function renderTop(){
+  $('hdr-nick').textContent = user.nickname ? user.nickname+' 집사님' : '';
+  $('tk-n').textContent = tickets;
+  $('in-n').textContent = residents().length;
+  $('in-all').textContent = TOTAL;
+}
+function renderList(){
+  const rs = residents();
+  const many = rs.length>ROOM_MAX;
+  $('mates-wrap').hidden = rs.length===0;
+  $('mates-hint').textContent = many ? '누르면 방으로 와요' : '눌러서 돌봐주세요';
+  const g = $('list'); g.innerHTML='';
+  rs.forEach(c=>{
+    const h = heartsOf(recOf(c.slug).xp);
+    const here = many && roomCats.some(rc=>rc.slug===c.slug);
+    const b = document.createElement('button');
+    b.type='button'; b.className='mate';
+    b.setAttribute('aria-label', c.name+', 하트 '+h+'개'+(here?', 방에 있어요':'')+', 돌보기');
+    b.innerHTML = (here?'<span class="here" aria-hidden="true">방</span>':'')+
+      (artOk[c.slug]?'<div class="ph"><img class="art" src="'+artSrc(c.slug,'sit')+'" alt=""></div>':photoHtml(c.slug))+
+      '<span class="tn">'+esc(c.name)+'</span>'+heartsHtml(h);
+    b.addEventListener('click',()=>{ callIn(c.slug); openCat(c.slug); });
+    g.appendChild(b);
+  });
+}
+function renderBar(){
+  const n = residents().length;
+  $('btn-swap').hidden = n<=ROOM_MAX;
+  $('swap-sub').textContent = '방 '+Math.min(n,ROOM_MAX)+' / 입주 '+n;
+  $('quiz-sub').textContent = quizDoneToday() ? '오늘 보상 받음' : '5문제 · 보상 남음';
+  $('btn-toy').hidden = n===0;
+  $('toy-sub').textContent = toyDoneToday() ? '오늘 보상 받음' : '하루 1번 친밀도';
+}
+
+// 방 안에서 움직이는 고양이
+// 발 위치는 방 크기 대비 %로 저장, 서로 떨어뜨리는 계산은 화면 px로 한다
+const CAT_PX = 96;          // .cat 기본 크기 (CSS와 같게)
+const TAG_GAP = 24;         // 발 아래 이름표가 차지하는 높이
+const GAP_X = 70;           // 옆 고양이와 최소 가로 간격 (배율 1 기준)
+const GAP_Y = 112;          // 앞뒤로 겹칠 때 뒤 고양이 이름표가 가리지 않을 세로 간격
+let roomCats = [];
+let gapK = 1;               // 방이 좁아 다 못 들어가면 간격을 줄이는 비율
+function rnd(a,b){return a+Math.random()*(b-a);}
+function roomBox(){
+  const r = $('room');
+  const W = r.clientWidth, H = r.clientHeight;
+  // 가로: 고양이 칸(배지·z 포함)이 방 밖으로 안 나가게 / 세로: 벽 아래(42%) 조금 밑 ~ 이름표가 바닥 끝에 닿기 전
+  const sMax = Math.max(1, ...roomCats.map(rc=>rc.s));
+  return {W, H, x0:CAT_PX*0.45*sMax, x1:W-CAT_PX*0.45*sMax, y0:H*0.47, y1:H-TAG_GAP-4};
+}
+// 두 고양이(a 발 위치 ax,ay)가 너무 가까운가: 0 이상 1 미만이면 겹침
+function closeness(a, ax, ay, b, bx, by){
+  const dx = Math.abs(ax-bx), dy = Math.abs(ay-by);
+  const front = ay>=by ? a : b;                        // 아래(앞)에 있는 고양이가 뒤 고양이를 가린다
+  const gx = Math.max(GAP_X*(a.s+b.s)/2, (a.tw+b.tw)/2+8) * gapK;
+  const gy = GAP_Y*front.s*gapK;
+  return Math.max(dx/gx, dy/gy);
+}
+// 자리 점수: 겹치면 -1, 아니면 가장 가까운 고양이와의 거리 (너무 멀리 흩어지지 않게 상한)
+function spotScore(rc, x, y, others, cap){
+  let best = Infinity;
+  for(const o of others){
+    if(closeness(rc,x,y,o,o.px,o.py)<1) return -1;
+    best = Math.min(best, Math.hypot(x-o.px, (y-o.py)*1.3));
+  }
+  return Math.min(best, cap);
+}
+// 처음 자리: 바닥을 칸으로 나누고, 칸을 골고루 골라 그 안에서 조금씩 흔든다
+function layoutOnce(cats){
+  const b = roomBox(), n = cats.length;
+  const spanX = b.x1-b.x0, spanY = b.y1-b.y0;
+  const twMax = Math.max(...cats.map(c=>c.tw));
+  const cellX = Math.max(GAP_X, twMax+8);
+  let cols = Math.max(1, Math.floor(spanX/cellX)+1);
+  let rows = Math.max(1, Math.floor(spanY/GAP_Y)+1);
+  gapK = 1;
+  if(cols*rows < n){ rows = Math.ceil(n/cols); gapK = Math.min(1, spanY/(rows-1)/GAP_Y); }
+  const dx = cols>1 ? spanX/(cols-1) : 0, dy = rows>1 ? spanY/(rows-1) : 0;
+  const slots = [];
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++)
+    slots.push({x: cols>1 ? b.x0+dx*c : (b.x0+b.x1)/2, y: rows>1 ? b.y0+dy*r : (b.y0+b.y1)/2});
+  // 마리 수가 적으면 너무 끝으로 몰지 않게: 가까운 고양이와 방 폭의 40%면 충분
+  const cap = b.W*0.4;
+  const placed = [];
+  const order = cats.slice().sort(()=>Math.random()-0.5);
+  for(const rc of order){
+    let pickSlot;
+    if(!placed.length){
+      // 첫 고양이는 가운데 쪽 칸에서
+      const mid = slots.slice().sort((p,q)=>Math.hypot(p.x-b.W/2,(p.y-(b.y0+b.y1)/2)*1.5)-Math.hypot(q.x-b.W/2,(q.y-(b.y0+b.y1)/2)*1.5));
+      pickSlot = mid[Math.floor(Math.random()*Math.min(4,mid.length))];
+    }else{
+      // 이미 앉은 고양이와 겹치는 칸(큰 고양이 바로 뒤 등)은 맨 뒤로
+      const sc = slots.map(s=>({s, v:(spotScore(rc,s.x,s.y,placed,cap)<0?-1e4:0) + Math.min(cap, ...placed.map(o=>Math.hypot(s.x-o.px,(s.y-o.py)*1.3))) + rnd(0,12)}));
+      sc.sort((p,q)=>q.v-p.v);
+      pickSlot = sc[0].s;
+    }
+    slots.splice(slots.indexOf(pickSlot),1);
+    rc.px = pickSlot.x; rc.py = pickSlot.y;
+    placed.push(rc);
+  }
+  // 칸 모양이 티 나지 않게 조금씩 흔들기 (겹치지 않을 때만)
+  for(const rc of placed){
+    const others = placed.filter(o=>o!==rc);
+    for(let k=0;k<20;k++){
+      const x = Math.min(b.x1,Math.max(b.x0, rc.px+rnd(-dx/2,dx/2)));
+      const y = Math.min(b.y1,Math.max(b.y0, rc.py+rnd(-dy/2,dy/2)));
+      if(spotScore(rc,x,y,others,1)>=0){ rc.px=x; rc.py=y; break; }
+    }
+  }
+  // 남은 겹침 수 (0이면 성공)
+  return placed.filter(rc=>spotScore(rc,rc.px,rc.py,placed.filter(o=>o!==rc),1)<0).length;
+}
+// 겹침 없는 배치가 나올 때까지 몇 번 다시 (안 되면 가장 덜 겹친 배치)
+function layout(cats){
+  const b = roomBox();
+  let best = null, bestBad = Infinity;
+  for(let t=0; t<30 && bestBad>0; t++){
+    const bad = layoutOnce(cats);
+    if(bad<bestBad){ bestBad=bad; best=cats.map(rc=>[rc.px,rc.py,gapK]); }
+  }
+  cats.forEach((rc,i)=>{ rc.px=best[i][0]; rc.py=best[i][1]; gapK=best[i][2]; rc.x = rc.px/b.W*100; rc.y = rc.py/b.H*100; });
+}
+// 방에 들어올 고양이 고르기 (최대 ROOM_MAX)
+//  - ROOM_FAV 자리: 요즘 돌본 순 → 친밀도 높은 순 (손님이 아끼는 고양이)
+//  - 나머지 자리: 남은 고양이를 날짜로 섞어서 (매일 얼굴이 조금씩 바뀜)
+//  - 못 들어온 고양이는 waitQ 에 줄 서서 '다른 고양이 부르기'로 차례대로 들어옴
+let waitQ = [];
+function seedRnd(str){ let h=2166136261; for(const ch of str){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); } return ()=>{ h^=h<<13; h^=h>>>17; h^=h<<5; return ((h>>>0)%10000)/10000; }; }
+function pickRoom(){
+  const rs = residents();
+  const age = s=>{ const n=daysSince(recOf(s).day); return n===null?9999:n; };
+  const byFav = rs.slice().sort((a,b)=>age(a.slug)-age(b.slug) || recOf(b.slug).xp-recOf(a.slug).xp);
+  const fav = byFav.slice(0, Math.min(ROOM_FAV, ROOM_MAX));
+  const r = seedRnd(today()+(uid||'demo'));
+  const rest = byFav.slice(fav.length).map(c=>[r(),c]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+  const guests = rest.slice(0, ROOM_MAX-fav.length);
+  waitQ = rest.slice(guests.length).map(c=>c.slug);
+  // 먼저 들어온 고양이가 먼저 나간다 → 바뀌는 자리(guests)를 앞에 두어 친한 고양이는 오래 머묾
+  return guests.concat(fav).map(c=>c.slug);
+}
+function makeCat(slug){
+  const c = BY[slug];
+  const el = document.createElement('button');
+  el.type='button'; el.className='cat';
+  el.setAttribute('aria-label', c.name+' 돌보기');
+  const rc = {slug, el, s:scaleOf(slug), x:50, y:70, px:0, py:0, tw:40, t:0};
+  el.style.setProperty('--s', rc.s);
+  el.innerHTML = '<div class="body">'+charHtml(slug,'sit')+'</div><span class="zz" aria-hidden="true">z</span>'+
+    (heartsOf(recOf(slug).xp)>=5?BADGE:'')+'<span class="nm">'+esc(c.name)+'</span>';
+  el.addEventListener('click',()=>{ if(!TOY) openCat(slug); });   // 깃털 놀이 중엔 누르기 대신 쫓아오기
+  $('cats').appendChild(el);
+  rc.tw = el.querySelector('.nm').offsetWidth || 40;   // 이름표 실제 너비
+  return rc;
+}
+function renderRoom(){
+  roomCats.forEach(rc=>clearTimeout(rc.t));
+  roomCats = [];
+  $('cats').innerHTML='';
+  $('empty').hidden = residents().length>0;
+  pickRoom().forEach(slug=>roomCats.push(makeCat(slug)));
+  if(!roomCats.length) return;
+  layout(roomCats);
+  roomCats.forEach(rc=>{
+    place(rc);
+    if(!reduceMotion) rc.t = setTimeout(()=>wander(rc), rnd(400,3000));
+  });
+}
+// 빈 자리 찾기: 다른 고양이(걷는 길 포함)와 겹치지 않는 곳 중 적당히 떨어진 곳
+function findSpot(rc){
+  const b = roomBox();
+  const others = roomCats.filter(o=>o!==rc).map(o=>({o, pts: o.walkTo ? pathPts(o.walkTo.x0,o.walkTo.y0,o.x,o.y,b) : [[o.x/100*b.W, o.y/100*b.H]]}));
+  let best=null, bestV=-Infinity;
+  for(let k=0;k<60;k++){
+    const x = rnd(b.x0,b.x1), y = rnd(b.y0,b.y1);
+    let worst = Infinity, near = Infinity;
+    for(const {o,pts} of others) for(const [ox,oy] of pts){
+      worst = Math.min(worst, closeness(rc,x,y,o,ox,oy));
+      near = Math.min(near, Math.hypot(x-ox,(y-oy)*1.3));
+    }
+    const v = worst>=1 ? 1000+Math.min(near,b.W*0.4)+rnd(0,20) : worst;   // 겹치지 않는 곳이 항상 먼저
+    if(v>bestV){ bestV=v; best=[x/b.W*100, y/b.H*100]; }
+  }
+  return best;
+}
+// 고양이 한 마리 들여보내기: 방 옆에서 걸어 들어온다. 꽉 차 있으면 가장 먼저 온 고양이가 나간다
+function callIn(slug){
+  if(TOY) toyEnd();
+  if(!dex[slug] || roomCats.some(rc=>rc.slug===slug)) return false;
+  waitQ = waitQ.filter(s=>s!==slug);
+  if(roomCats.length>=ROOM_MAX){
+    const out = roomCats.shift();
+    clearTimeout(out.t);
+    out.el.classList.add('out');
+    setTimeout(()=>out.el.remove(), 480);
+    waitQ.push(out.slug);
+  }
+  const rc = makeCat(slug);
+  roomCats.push(rc);
+  const [tx,ty] = findSpot(rc);
+  const b = roomBox();
+  rc.x = (tx<50 ? b.x0 : b.x1)/b.W*100; rc.y = ty;    // 가까운 옆벽에서 시작
+  rc.el.style.transitionDuration = '0ms';
+  rc.el.style.opacity = '0';
+  place(rc);
+  void rc.el.offsetWidth;
+  rc.el.style.opacity = '';
+  if(reduceMotion){ rc.x=tx; place(rc); }
+  else walkTo(rc, tx, ty);
+  renderList(); renderBar();
+  return true;
+}
+function callNext(){
+  if(!waitQ.length) return;
+  const slug = waitQ[0];
+  if(callIn(slug)) toast(josa(BY[slug].name,'이가','가')+' 놀러 왔어요');
+}
+$('btn-swap').addEventListener('click', callNext);
+function place(rc){
+  rc.el.style.left = rc.x+'%';
+  rc.el.style.top = rc.y+'%';
+  rc.el.style.zIndex = String(10+Math.round(rc.y));
+}
+function setPose(rc,pose){
+  const img = rc.el.querySelector('img.art');
+  if(img) img.src = artSrc(rc.slug,pose);
+}
+// 걸어갈 곳 고르기: 도착점이 다른 고양이와 겹치지 않고, 가는 길에 다른 고양이를 스치지 않는 곳
+// (마땅한 곳이 없으면 null → 그 자리에서 쉰다)
+function pathPts(x0,y0,x1,y1,b){
+  const p=[]; for(let i=0;i<=6;i++){const t=i/6; p.push([(x0+(x1-x0)*t)/100*b.W, (y0+(y1-y0)*t)/100*b.H]);} return p;
+}
+function pickWalk(rc){
+  const b = roomBox();
+  const others = roomCats.filter(o=>o!==rc).map(o=>({o, pts: o.walkTo ? pathPts(o.walkTo.x0,o.walkTo.y0,o.x,o.y,b) : [[o.x/100*b.W, o.y/100*b.H]]}));
+  const cx = rc.x/100*b.W, cy = rc.y/100*b.H;
+  const cap = b.W*0.4;
+  let best = null, bestV = -1;
+  for(let k=0;k<14;k++){
+    const x = Math.min(b.x1,Math.max(b.x0, cx+rnd(-0.35,0.35)*b.W));
+    const y = Math.min(b.y1,Math.max(b.y0, cy+rnd(-0.22,0.22)*b.H));
+    if(Math.hypot(x-cx,y-cy) < 30) continue;          // 제자리 걸음은 빼기
+    const mine = pathPts(cx/b.W*100, cy/b.H*100, x/b.W*100, y/b.H*100, b);
+    let ok = true, near = Infinity;
+    for(const {o,pts} of others){
+      // 도착점: 상대가 지나는 길 전체와 떨어져 있어야 함
+      for(const [ox,oy] of pts){ if(closeness(rc,x,y,o,ox,oy)<1){ ok=false; break; } }
+      if(!ok) break;
+      // 가는 길: 잠깐 스치는 정도는 봐주되 바짝 붙지 않게
+      for(const [mx,my] of mine.slice(1,-1)){
+        for(const [ox,oy] of pts){ if(closeness(rc,mx,my,o,ox,oy)<0.7){ ok=false; break; } }
+        if(!ok) break;
+      }
+      if(!ok) break;
+      const [ex,ey] = pts[pts.length-1];
+      near = Math.min(near, Math.hypot(x-ex,(y-ey)*1.3));
+    }
+    if(!ok) continue;
+    const v = Math.min(near, cap) + rnd(0,20);
+    if(v>bestV){ bestV=v; best=[x/b.W*100, y/b.H*100]; }
+  }
+  return best;
+}
+// (nx,ny)% 로 걸어가서 앉은 뒤 다시 돌아다니기
+function walkTo(rc, nx, ny){
+  const el = rc.el;
+  clearTimeout(rc.t);
+  const dist = Math.hypot(nx-rc.x, (ny-rc.y)*1.4);
+  const ms = Math.max(900, dist*110);
+  el.classList.remove('sleeping');
+  el.classList.toggle('left', nx<rc.x);
+  el.classList.add('walking'); setPose(rc,'walk');
+  el.style.transitionDuration = ms+'ms';
+  rc.walkTo = {x0:rc.x, y0:rc.y};            // 걷는 동안 지나가는 길 (다른 고양이가 피함)
+  rc.x=nx; rc.y=ny; place(rc);
+  rc.t = setTimeout(()=>{ rc.walkTo=null; el.classList.remove('walking'); setPose(rc,'sit'); rc.t=setTimeout(()=>wander(rc), rnd(1500,4000)); }, ms);
+}
+// 천천히 걷다가, 가끔 앉거나 잔다
+function wander(rc){
+  const el = rc.el;
+  el.classList.remove('sleeping');
+  const r = Math.random();
+  const to = r<0.55 ? pickWalk(rc) : null;
+  if(to){
+    walkTo(rc, to[0], to[1]);
+  }else if(r<0.8){
+    rc.t = setTimeout(()=>wander(rc), rnd(2500,5000));  // 앉아서 쉬기
+  }else{
+    el.classList.add('sleeping');                       // 졸기
+    rc.t = setTimeout(()=>wander(rc), rnd(5000,9000));
+  }
+}
+function renderAll(){ renderTop(); renderRoom(); renderList(); renderBar(); }
+
+// ── 시트 ──
+function openSheet(html, label){
+  $('panel').innerHTML = html;
+  $('panel').setAttribute('aria-label', label||'고양이 돌보기');
+  $('dim').classList.add('open');
+  $('panel').setAttribute('tabindex','-1'); $('panel').focus({preventScroll:true});
+}
+let busy=false;
+function closeSheet(){ if(busy) return; $('dim').classList.remove('open'); $('panel').innerHTML=''; }
+$('dim').addEventListener('click',e=>{ if(e.target===$('dim')) closeSheet(); });
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if($('dim').classList.contains('open')) closeSheet(); else if(TOY) toyEnd(); });
+
+const ICON_X = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4A3F3A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const MOOD_IC = {'신났어요':'😸','보통이에요':'🐱','보고 싶어해요':'🥺'};
+
+function careBtns(slug){
+  const rec = recOf(slug);
+  return Object.entries(CARE).map(([kind,k])=>{
+    const left = k.max - usedToday(rec,kind);
+    return '<button type="button" data-k="'+kind+'"'+(left<=0?' disabled':'')+'>'+k.label+
+      '<small>'+(left<=0?'내일 또 해요':'+'+k.xp+' · '+left+'번 남음')+'</small></button>';
+  }).join('');
+}
+function xpNote(xp){
+  const h = heartsOf(xp);
+  if(h>=5) return {pct:100, txt:'친밀도 '+xp+' · 최고 단계예요'};
+  const lo = h? HEART_AT[h-1]:0, hi = HEART_AT[h];
+  return {pct:Math.round((xp-lo)/(hi-lo)*100), txt:'친밀도 '+xp+' · 다음 하트까지 '+(hi-xp)};
+}
+
+// 시트에서 돌볼 때마다 바뀌는 부분 (이름 배지, 하트, 기분, 버튼, 안내)
+function catHeadHtml(slug){
+  const c = BY[slug], rec = recOf(slug), h = heartsOf(rec.xp), mood = moodOf(slug), xn = xpNote(rec.xp);
+  return '<h3 class="info-nm">'+esc(c.name)+(h>=5?'<span class="bff">단짝</span>':'')+'</h3>'+
+    '<div class="hrow">'+heartsHtml(h)+'<div class="xpbar" aria-hidden="true"><i style="width:'+xn.pct+'%"></i></div><span class="xpnote" id="c-xp">'+xn.txt+'</span></div>'+
+    '<span class="mood" id="c-mood">'+MOOD_IC[mood]+' '+mood+'</span>';
+}
+function careNoteHtml(slug){
+  const rec = recOf(slug);
+  const allDone = Object.keys(CARE).every(k=>usedToday(rec,k)>=CARE[k].max);
+  return (allDone?'오늘 돌봄을 다 했어요! ':'')+'매장에서 다시 찍으면 <b>친밀도 +'+SHOP_XP+'</b>';
+}
+function bindCare(slug){
+  $('c-care').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>doCare(slug,b.dataset.k)));
+}
+function refreshCat(slug){
+  $('c-head').innerHTML = catHeadHtml(slug);
+  $('c-care').innerHTML = careBtns(slug);
+  $('c-note').innerHTML = careNoteHtml(slug);
+  bindCare(slug);
+}
+
+function openCat(slug){
+  if(TOY) toyEnd();
+  const c = BY[slug], e = dex[slug]||{};
+  openSheet(
+    '<button type="button" class="x" id="c-close" aria-label="닫기">'+ICON_X+'</button>'+
+    '<div class="stage" id="stage"><div class="who'+(artOk[slug]?' has-art" style="--s:'+scaleOf(slug):'')+'">'+charHtml(slug,'sit')+'</div></div>'+
+    '<p class="info-no">NO.'+String(NO[slug]).padStart(2,'0')+'</p>'+
+    '<div class="hrow" id="c-head" aria-live="polite">'+catHeadHtml(slug)+'</div>'+
+    '<div id="c-lv" aria-live="polite"></div>'+
+    '<div class="care" id="c-care">'+careBtns(slug)+'</div>'+
+    '<p class="care-note" id="c-note">'+careNoteHtml(slug)+'</p>'+
+    (c.desc?'<p class="pn-text">'+esc(c.desc)+'</p>':'')+
+    ((c.tags&&c.tags.length)?'<div class="chips">'+c.tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'')+
+    '<div class="facts"><div><small>처음 만난 날</small><b>'+esc(fmtDate(e.first)||'-')+'</b></div><div><small>매장에서 만난 횟수</small><b>'+(e.n||1)+'번</b></div></div>'
+  );
+  $('c-close').addEventListener('click',closeSheet);
+  bindCare(slug);
+}
+
+// 동작 연출 (1~2초)
+const BOWL = '<svg width="52" height="30" viewBox="0 0 52 30" aria-hidden="true"><ellipse cx="26" cy="7" rx="20" ry="5" fill="#C98B55" stroke="#7A4A2E" stroke-width="2.5"/><path d="M6 8 Q8 26 26 26 Q44 26 46 8" fill="#E8412A" stroke="#7A4A2E" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+const BALL = '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="#8EC5D6" stroke="#7A4A2E" stroke-width="2.5"/><path d="M5 12 Q17 20 29 12 M7 24 Q17 16 27 24" fill="none" stroke="#fff" stroke-width="2.5"/></svg>';
+const BIG_HEART = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 7.8 6.3Z" fill="#E8412A" stroke="#7A4A2E" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+async function playFx(kind, slug){
+  const st = $('stage'); if(!st) return;
+  st.querySelectorAll('.fx,.gain').forEach(n=>n.remove());
+  st.classList.remove('eat','play','pet'); void st.offsetWidth;
+  if(kind==='feed'){
+    st.insertAdjacentHTML('beforeend','<div class="fx bowl">'+BOWL+'</div>');
+    st.classList.add('eat');
+  }else if(kind==='play'){
+    st.insertAdjacentHTML('beforeend','<div class="fx ball">'+BALL+'</div>');
+    if(artOk[slug]){ const img=st.querySelector('img.art'); if(img) img.src=artSrc(slug,'walk'); }
+    st.classList.add('play');
+  }else{
+    [-34,0,30].forEach((dx,i)=>st.insertAdjacentHTML('beforeend','<div class="fx heart" style="--dx:'+dx+'px;animation-delay:'+(i*.25)+'s;margin-left:'+(dx-13)+'px">'+BIG_HEART+'</div>'));
+    st.classList.add('pet');
+  }
+  await wait(reduceMotion?400:1600);
+  st.classList.remove('eat','play','pet');
+  if(artOk[slug]){ const img=st.querySelector('img.art'); if(img) img.src=artSrc(slug,'sit'); }
+}
+
+// 저장: 체험 모드는 메모리만, 실제는 Firestore 트랜잭션 (house.<slug> + tickets)
+async function saveCare(slug, kind){
+  const day = today();
+  if(DEMO){
+    const rec = applyCare(recOf(slug), kind, day);
+    if(!rec) return null;
+    const gain = Math.max(0, heartsOf(rec.xp)-heartsOf(recOf(slug).xp))*TICKET_PER_HEART;
+    return {rec, tickets: tickets+gain};
+  }
+  const ref = fb.doc(fb.db,'users',uid);
+  let out = null;
+  await fb.runTransaction(fb.db, async tx=>{
+    const snap = await tx.get(ref);
+    if(!snap.exists()) throw new Error('NO_USER');
+    const d = snap.data();
+    if(!(d.dex||{})[slug]) throw new Error('NOT_RESIDENT');
+    const cur = (d.house||{})[slug] || {xp:0,day:'',fed:0,played:0,pets:0};
+    const rec = applyCare(cur, kind, day);
+    if(!rec){ out = {rec:cur, tickets:d.tickets||0, capped:true}; return; }
+    const gain = Math.max(0, heartsOf(rec.xp)-heartsOf(cur.xp||0))*TICKET_PER_HEART;
+    const upd = {['house.'+slug]: rec};
+    if(gain>0) upd.tickets = (d.tickets||0)+gain;
+    tx.update(ref, upd);
+    out = {rec, tickets:(d.tickets||0)+gain};
+  });
+  return out;
+}
+
+async function doCare(slug, kind){
+  if(busy) return;
+  busy = true;
+  $('c-care').querySelectorAll('button').forEach(b=>b.disabled=true);
+  const before = heartsOf(recOf(slug).xp);
+  let res;
+  try{
+    [res] = await Promise.all([saveCare(slug,kind), playFx(kind,slug)]);
+  }catch(e){
+    busy=false;
+    toast('저장하지 못했어요. 네트워크를 확인해 주세요');
+    refreshCat(slug);
+    return;
+  }
+  busy=false;
+  if(!res || res.capped){
+    if(res) house[slug]=res.rec;
+    toast(CARE[kind].done+'. 내일 또 해요');
+    refreshCat(slug); return;
+  }
+  house[slug] = res.rec;
+  tickets = res.tickets;
+  if(!DEMO) lsSet('rcm_gacha_tickets', String(tickets));
+  const after = heartsOf(res.rec.xp);
+  refreshCat(slug);
+  $('stage').insertAdjacentHTML('beforeend','<span class="gain">친밀도 +'+CARE[kind].xp+'</span>');
+  if(after>before){
+    const msgs = ['하트 '+after+'개가 되었어요! 가챠권 +'+((after-before)*TICKET_PER_HEART)+'장'];
+    if(before<3 && after>=3) msgs.push('표정 카드 (졸린 얼굴)를 받았어요');
+    if(before<5 && after>=5) msgs.push('단짝 배지 + 표정 카드 (행복한 얼굴)를 받았어요');
+    $('c-lv').innerHTML = '<div class="lvup">'+msgs.map(esc).join('<br>')+'</div>';
+  }
+  renderTop(); renderList();
+  // 방의 단짝 배지 갱신 (방을 다시 고르지 않고 그 고양이에만 붙인다)
+  if(after>=5 && before<5) addBadge(slug);
+}
+function addBadge(slug){
+  const rc = roomCats.find(r=>r.slug===slug);
+  if(rc && !rc.el.querySelector('.bf')) rc.el.querySelector('.nm').insertAdjacentHTML('beforebegin', BADGE);
+}
+
+// ── 사진 보고 누구냥 ──
+// 매장 고양이 사진을 보여 주고 캐릭터 그림 3마리 중 고르기. 5문제, 시간 제한 없음.
+// 보기 3마리는 털색 묶음(FUR)이 서로 다르고 헷갈리는 묶음(FUR_NEAR)끼리도 같이 안 나온다.
+// 우리 집 고양이 2문제 + 아직 못 만난 고양이 3문제 → 끝나면 '매장에서 찾아볼 고양이'로 이어진다.
+// 보상: 하루 첫 판에서 맞힌 우리 집 고양이마다 친밀도 +1 (house._quiz = {day, score} 로 하루 1번 확인)
+const quizDoneToday = () => !!(house._quiz && house._quiz.day===today());
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const FUR_OF = Object.fromEntries(Object.entries(FUR).flatMap(([g,ss])=>ss.map(s=>[s,g])));
+const furClash = (a,b) => a===b || FUR_NEAR.some(([p,q])=>(a===p&&b===q)||(a===q&&b===p));
+const photoSrc = slug => 'images/cats/'+slug+'.webp';
+let QZ = null;
+async function quizPool(){
+  await Promise.all(CATS.map(c=>probeArt(c.slug)));
+  // 그림 + 털색 묶음이 있는 고양이만, 이름이 같은 고양이는 하나만
+  const seen = new Set();
+  return CATS.filter(c=>artOk[c.slug] && FUR_OF[c.slug] && !seen.has(c.name) && seen.add(c.name));
+}
+// 정답 c 와 털색이 확실히 다른 보기 2마리
+function quizOpts(c, pool){
+  const picked = [c];
+  for(const o of shuffle(pool)){
+    if(picked.length===3) break;
+    if(picked.some(p=>p.slug===o.slug || furClash(FUR_OF[p.slug], FUR_OF[o.slug]))) continue;
+    picked.push(o);
+  }
+  // 그래도 3마리가 안 되면(그림이 적을 때) 털색 묶음만 다르게
+  for(const o of shuffle(pool)){
+    if(picked.length===3) break;
+    if(!picked.some(p=>p.slug===o.slug || FUR_OF[p.slug]===FUR_OF[o.slug])) picked.push(o);
+  }
+  return shuffle(picked.map(p=>p.slug));
+}
+async function openQuiz(){
+  if(busy) return;
+  const pool = await quizPool();
+  if(pool.length<3){ toast('아직 그림이 준비된 고양이가 적어요'); return; }
+  const mine = shuffle(pool.filter(c=>dex[c.slug]));
+  const fresh = shuffle(pool.filter(c=>!dex[c.slug]));
+  let qs_ = mine.slice(0,QUIZ_MINE);
+  qs_ = qs_.concat(fresh.slice(0, QUIZ_N-qs_.length));
+  if(qs_.length<QUIZ_N) qs_ = qs_.concat(mine.slice(QUIZ_MINE, QUIZ_MINE+QUIZ_N-qs_.length));
+  const items = shuffle(qs_).map(c=>({slug:c.slug, opts:quizOpts(c,pool), pick:null}));
+  const other = pool.filter(c=>!items.some(it=>it.slug===c.slug));
+  QZ = {items, i:0, reward:!quizDoneToday(), intro:(other.length?shuffle(other)[0]:pool[0]).slug};
+  (new Image()).src = photoSrc(items[0].slug);   // 첫 사진 미리 받기
+  quizIntro();
+}
+function quizIntro(){
+  openSheet(
+    '<button type="button" class="x" id="q-close" aria-label="닫기">'+ICON_X+'</button>'+
+    '<div class="stage photo"><div class="pic"><img src="'+photoSrc(QZ.intro)+'" alt="" onerror="this.remove()"></div></div>'+
+    '<h3 class="qz-title">사진 보고 누구냥?</h3>'+
+    '<p class="pn-text">매장 고양이 사진을 보고<br>어떤 친구인지 그림 3개 중 골라 주세요.<br>모두 '+QZ.items.length+'문제, 천천히 해도 돼요.</p>'+
+    '<div class="qz-box">'+(QZ.reward
+      ? '오늘 첫 판 보상: 맞힌 <b>우리 집 고양이</b>마다 <b>친밀도 +'+QUIZ_XP+'</b>'
+      : '오늘 보상은 받았어요. 그냥 즐겨요! (보상은 내일 다시)')+'</div>'+
+    '<button type="button" class="rcm-btn" id="q-go">시작하기</button>', '사진 보고 누구냥');
+  $('q-close').addEventListener('click',closeSheet);
+  $('q-go').addEventListener('click',quizAsk);
+}
+function quizDots(){
+  return '<div class="qz-dots" role="img" aria-label="'+QZ.items.length+'문제 중 '+(QZ.i+1)+'번째">'+
+    QZ.items.map((it,k)=>'<i class="'+(it.pick ? (it.pick===it.slug?'ok':'no') : (k===QZ.i?'now':''))+'"></i>').join('')+'</div>';
+}
+function quizAsk(){
+  const it = QZ.items[QZ.i];
+  openSheet(
+    '<button type="button" class="x" id="q-close" aria-label="닫기">'+ICON_X+'</button>'+
+    '<div class="stage photo"><div class="pic">'+ICON_CAT.replace('<svg ','<svg style="position:absolute;left:50%;top:50%;margin:-17px" ')+
+      '<img id="q-img" src="'+photoSrc(it.slug)+'" alt="매장 고양이 사진" style="position:relative" onerror="this.remove()"></div></div>'+
+    '<div id="q-dots">'+quizDots()+'</div>'+
+    '<p class="qz-q">'+(QZ.i+1)+'번. 사진 속 고양이는 누구일까요?</p>'+
+    // 고르기 전에는 이름을 숨긴다 (그림만 보고 고르기). 화면 읽기 도구에는 'n번 그림'으로
+    '<div class="qz-cards" id="q-opts">'+it.opts.map((s,k)=>'<button type="button" data-s="'+s+'" aria-label="'+(k+1)+'번 그림"><img src="'+artSrc(s,'sit')+'" alt=""><span></span></button>').join('')+'</div>'+
+    '<div class="qz-res" id="q-res" aria-live="polite"></div>'+
+    '<button type="button" class="rcm-btn" id="q-next" hidden></button>', '사진 보고 누구냥');
+  $('q-close').addEventListener('click',closeSheet);
+  $('q-opts').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>quizPick(b.dataset.s)));
+  const nx = QZ.items[QZ.i+1]; if(nx) (new Image()).src = photoSrc(nx.slug);   // 다음 사진 미리 받기
+}
+function quizPick(s){
+  const it = QZ.items[QZ.i];
+  if(it.pick) return;
+  it.pick = s;
+  const ok = s===it.slug, c = BY[it.slug];
+  $('q-opts').querySelectorAll('button').forEach(b=>{
+    b.disabled = true;
+    const nm = BY[b.dataset.s].name;
+    b.querySelector('span').textContent = nm;          // 고른 뒤에 이름을 보여 준다
+    b.setAttribute('aria-label', nm);
+    if(b.dataset.s===it.slug) b.classList.add('ok');
+    else if(b.dataset.s===s) b.classList.add('no');
+    else b.classList.add('dim2');
+  });
+  const img = $('q-img'); if(img) img.alt = c.name+' 사진';
+  $('q-dots').innerHTML = quizDots();
+  $('q-res').innerHTML = (ok ? '<b>정답! '+esc(c.name)+'</b>' : '아쉬워요. 정답은 <b>'+esc(c.name)+'</b>')+'<br>'+
+    (dex[it.slug] ? '<span class="tag mine">우리 집 고양이</span>' : '<span class="tag new">아직 못 만난 고양이 · 매장에 있어요</span>');
+  const last = QZ.i===QZ.items.length-1;
+  const nx = $('q-next');
+  nx.textContent = last ? '결과 보기' : '다음 문제';
+  nx.hidden = false;
+  nx.addEventListener('click', ()=>{ if(last) quizEnd(); else { QZ.i++; quizAsk(); } });
+  nx.focus({preventScroll:true});
+}
+// 하루 1번 보상 계산 (퀴즈·깃털 놀이 공용, 체험·실제 같은 규칙)
+// d = {dex, house, tickets}, mark = {_quiz:{...}} 처럼 오늘 받았다는 표시 → 바뀔 값
+function bonusReward(d, slugs, xp, mark){
+  const h = d.house||{};
+  const upd = {...mark}, ups = [];
+  let gain = 0;
+  for(const s of slugs){
+    if(!(d.dex||{})[s]) continue;
+    const cur = h[s] || {xp:0,day:'',fed:0,played:0,pets:0};
+    const rec = {xp:(cur.xp||0)+xp, day:cur.day||'', fed:cur.fed||0, played:cur.played||0, pets:cur.pets||0};
+    const g = Math.max(0, heartsOf(rec.xp)-heartsOf(cur.xp||0));
+    if(g>0) ups.push({slug:s, hearts:heartsOf(rec.xp), before:heartsOf(cur.xp||0)});
+    gain += g*TICKET_PER_HEART;
+    upd[s] = rec;
+  }
+  return {upd, ups, tickets:(d.tickets||0)+gain, gain};
+}
+// key = '_quiz' 또는 '_toy'. 오늘 이미 받았으면 {already, mark}
+async function saveBonus(key, slugs, xp, extra){
+  const day = today();
+  const mark = {[key]:{day, ...extra}};
+  if(DEMO) return bonusReward({dex, house, tickets}, slugs, xp, mark);
+  const ref = fb.doc(fb.db,'users',uid);
+  let out = null;
+  await fb.runTransaction(fb.db, async tx=>{
+    const snap = await tx.get(ref);
+    if(!snap.exists()) throw new Error('NO_USER');
+    const d = snap.data();
+    if(((d.house||{})[key]||{}).day===day){ out = {already:true, mark:d.house[key]}; return; }   // 다른 기기에서 이미 받음
+    const r = bonusReward(d, slugs, xp, mark);
+    const w = {};
+    for(const [k,v] of Object.entries(r.upd)) w['house.'+k] = v;
+    if(r.gain>0) w.tickets = r.tickets;
+    tx.update(ref, w);
+    out = r;
+  });
+  return out;
+}
+async function quizEnd(){
+  const its = QZ.items;
+  const score = its.filter(it=>it.pick===it.slug).length;
+  const rights = its.filter(it=>it.pick===it.slug && dex[it.slug]).map(it=>it.slug);
+  let rewardHtml;
+  if(QZ.reward){
+    busy = true;
+    let r = null;
+    try{ r = await saveBonus('_quiz', rights, QUIZ_XP, {score}); }catch(e){ r = null; }
+    busy = false;
+    if(!r){
+      rewardHtml = '보상을 저장하지 못했어요. 네트워크를 확인해 주세요';
+    }else if(r.already){
+      house._quiz = r.mark;
+      rewardHtml = '오늘 보상은 이미 받았어요. 내일 또 받아요';
+    }else{
+      Object.assign(house, r.upd);
+      tickets = r.tickets;
+      if(!DEMO) lsSet('rcm_gacha_tickets', String(tickets));
+      const got = Object.keys(r.upd).filter(k=>k!=='_quiz');
+      rewardHtml = got.length
+        ? '<b>'+got.map(s=>esc(BY[s].name)).join(' · ')+'</b> 친밀도 +'+QUIZ_XP
+        : '이번엔 맞힌 우리 집 고양이가 없어요. 오늘 보상은 끝났어요';
+      r.ups.forEach(u=>{
+        rewardHtml += '<br>'+esc(BY[u.slug].name)+' 하트 '+u.hearts+'개! 가챠권 +'+((u.hearts-u.before)*TICKET_PER_HEART)+'장';
+        if(u.hearts>=5 && u.before<5) addBadge(u.slug);
+      });
+      QZ.reward = false;
+    }
+    renderTop(); renderList(); renderBar();
+  }else{
+    rewardHtml = '오늘 보상은 받았어요. 내일 또 받아요';
+  }
+  const unmet = its.filter(it=>!dex[it.slug]).map(it=>BY[it.slug].name);
+  openSheet(
+    '<button type="button" class="x" id="q-close" aria-label="닫기">'+ICON_X+'</button>'+
+    '<h3 class="qz-title">사진 보고 누구냥? 결과</h3>'+
+    '<p class="qz-score">'+score+' / '+its.length+'</p>'+
+    '<div class="qz-sum">'+its.map(it=>'<div><img src="'+artSrc(it.slug,'sit')+'" alt=""><span>'+esc(BY[it.slug].name)+'</span><em aria-label="'+(it.pick===it.slug?'맞힘':'틀림')+'">'+(it.pick===it.slug?'⭕':'❌')+'</em></div>').join('')+'</div>'+
+    '<div class="qz-box">'+rewardHtml+'</div>'+
+    (unmet.length ? '<div class="qz-box">매장에서 찾아볼 고양이: <b>'+unmet.map(esc).join(' · ')+'</b><br>찍으면 우리 집에 입주해요 · <a href="dex.html">찾으러 가기</a></div>' : '')+
+    '<div class="qz-btns"><button type="button" class="rcm-btn ghost" id="q-close2">닫기</button><button type="button" class="rcm-btn" id="q-again">한 판 더</button></div>', '사진 보고 누구냥 결과');
+  $('q-close').addEventListener('click',closeSheet);
+  $('q-close2').addEventListener('click',closeSheet);
+  $('q-again').addEventListener('click',openQuiz);
+}
+$('btn-quiz').addEventListener('click',()=>{ toyEnd(); openQuiz(); });
+
+// ── 깃털 놀이 ──
+// 방을 문지르면(드래그) 깃털이 손가락을 따라가고, 방 고양이들이 걷는 그림으로 깡총깡총 쫓아온다.
+// 틀리기·점수·시간 없음. 깃털 가까이서 TOY_HEART_S초 놀면 그 고양이 위에 하트 뿅.
+// '그만 놀기'를 누르면: 하트 받은 우리 집 고양이 친밀도 +TOY_XP (하루 1번, house._toy = {day, n})
+// 놀이 중에는 겹침 규칙을 끄고, 끝나면 겹친 고양이만 빈 자리로 걸어가 원래 규칙으로 돌아간다.
+// 돌보기 '공놀이'(한 마리, +2)와 역할 구분: 이건 방 전체가 같이 노는 놀이
+const toyDoneToday = () => !!(house._toy && house._toy.day===today());
+const FEATHER = '<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M32 0V22" stroke="#7A4A2E" stroke-width="2.5"/>'+
+  '<path d="M32 22C20 30 17 46 25 61C30 51 31 38 32 22Z" fill="#E8412A" stroke="#7A4A2E" stroke-width="2.2" stroke-linejoin="round"/>'+
+  '<path d="M32 22C44 30 47 46 39 61C34 51 33 38 32 22Z" fill="#8EC5D6" stroke="#7A4A2E" stroke-width="2.2" stroke-linejoin="round"/>'+
+  '<path d="M32 22C29 36 29 50 32 63C35 50 35 36 32 22Z" fill="#FFD36B" stroke="#7A4A2E" stroke-width="2.2" stroke-linejoin="round"/>'+
+  '<circle cx="32" cy="22" r="4" fill="#FFD36B" stroke="#7A4A2E" stroke-width="2"/></svg>';
+let TOY = null;
+function toyPrep(rc, i, n, b){
+  clearTimeout(rc.t); rc.walkTo = null;
+  rc.el.classList.remove('sleeping','walking');
+  rc.px = rc.x/100*b.W; rc.py = rc.y/100*b.H;
+  rc.fun = 0; rc.hearts = 0; rc.run = false;
+  rc.ang = (i/n)*Math.PI*2 + rnd(-0.4,0.4);           // 깃털 둘레에서 각자 자리 (한 점에 다 몰리지 않게)
+  rc.spd = rnd(0.8,1.2);                                // 빠른 고양이, 느긋한 고양이
+}
+function toyPoint(e){
+  if(!TOY || e.target.closest('#toy-end')) return;
+  const r = $('room').getBoundingClientRect();
+  const up = e.pointerType==='mouse' ? 0 : 44;          // 손가락에 가리지 않게 깃털을 조금 위에
+  TOY.fx = Math.min(r.width-14, Math.max(14, e.clientX-r.left));
+  TOY.fy = Math.min(r.height-12, Math.max(40, e.clientY-r.top-up));
+  TOY.last = performance.now();
+  if(!TOY.moved){ TOY.moved = true; $('toy-msg').textContent = '고양이들이 쫓아와요!'; }
+  toyFeather();
+}
+function toyFeather(){ const f=$('feather'); if(f){ f.style.left=TOY.fx+'px'; f.style.top=TOY.fy+'px'; } }
+function toyStart(){
+  if(TOY || busy || !roomCats.length) return;
+  closeSheet();
+  const room = $('room'), b = roomBox();
+  room.scrollIntoView({block:'nearest', behavior: reduceMotion?'auto':'smooth'});
+  const now = performance.now();
+  TOY = {fx:b.W/2, fy:b.H*0.55, last:0, prev:now, raf:0, moved:false, reward:!toyDoneToday()};
+  roomCats.forEach((rc,i)=>toyPrep(rc, i, roomCats.length, b));
+  room.classList.add('toying');
+  room.insertAdjacentHTML('beforeend','<div class="feather" id="feather">'+FEATHER+'</div>'+
+    '<div class="toy-top" id="toy-top"><span id="toy-msg" aria-live="polite">방을 손가락으로 문질러 보세요</span><button type="button" id="toy-end">그만 놀기</button></div>');
+  toyFeather();
+  $('toy-end').addEventListener('click', ()=>toyEnd());
+  room.addEventListener('pointerdown', toyPoint);
+  room.addEventListener('pointermove', toyPoint);
+  $('btn-toy').firstChild.textContent = '그만 놀기';
+  $('btn-swap').disabled = true;
+  TOY.raf = requestAnimationFrame(toyTick);
+}
+function toyTick(now){
+  if(!TOY) return;
+  const dt = Math.min(0.05, (now-TOY.prev)/1000); TOY.prev = now;
+  const b = roomBox();
+  const active = now-TOY.last < 700;                    // 깃털이 막 움직이는 중
+  roomCats.forEach((rc,i)=>{
+    if(rc.fun===undefined) toyPrep(rc, i, roomCats.length, b);   // 놀이 중에 들어온 고양이
+    if(active) rc.ang += dt*0.5*(i%2?1:-1);             // 깃털 둘레를 천천히 돌며 자리 바꾸기
+    const R = 40 + 34*rc.s;
+    // 발 목표: 깃털 바로 아래쪽 둘레 (고양이 머리가 깃털 높이쯤 오게)
+    const tx = Math.min(b.x1, Math.max(b.x0, TOY.fx + Math.cos(rc.ang)*R));
+    const ty = Math.min(b.y1, Math.max(b.y0, TOY.fy + 46*rc.s + Math.sin(rc.ang)*R*0.5));
+    const dx = tx-rc.px, dy = ty-rc.py, d = Math.hypot(dx,dy);
+    if(d>1){
+      const step = Math.min(d, Math.min(320*rc.spd, Math.max(60, d*3.2*rc.spd))*dt);
+      rc.px += dx/d*step; rc.py += dy/d*step;
+    }
+    // 뛰기 ↔ 앉기 (조금 여유를 두어 깜빡이지 않게)
+    const run = rc.run ? d>10 : d>26;
+    if(run!==rc.run){ rc.run = run; rc.el.classList.toggle('chase', run); setPose(rc, run?'walk':'sit'); }
+    if(run && Math.abs(dx)>4) rc.el.classList.toggle('left', dx<0);
+    else if(!run) rc.el.classList.toggle('left', TOY.fx<rc.px);   // 앉아서도 깃털 쪽을 본다
+    rc.x = rc.px/b.W*100; rc.y = rc.py/b.H*100; place(rc);
+    // 깃털 가까이서 놀면 하트
+    if(active && Math.hypot(TOY.fx-rc.px, TOY.fy-(rc.py-48*rc.s)) < 130){
+      rc.fun += dt;
+      if(rc.fun >= TOY_HEART_S + rc.hearts*5){ rc.hearts++; toyHeart(rc); }
+    }
+  });
+  TOY.raf = requestAnimationFrame(toyTick);
+}
+function toyHeart(rc){
+  const h = document.createElement('div');
+  h.className = 'pop-heart';
+  h.innerHTML = BIG_HEART;
+  h.style.left = rc.px+'px';
+  h.style.top = (rc.py - 96*rc.s - 18)+'px';
+  $('room').appendChild(h);
+  setTimeout(()=>h.remove(), 1500);
+  if(rc.hearts===1) $('toy-msg').textContent = josa(BY[rc.slug].name,'이가','가')+' 신났어요!';
+}
+async function toyEnd(){
+  if(!TOY) return;
+  const T = TOY; TOY = null;
+  cancelAnimationFrame(T.raf);
+  const room = $('room');
+  room.removeEventListener('pointerdown', toyPoint);
+  room.removeEventListener('pointermove', toyPoint);
+  ['feather','toy-top'].forEach(id=>{ const n=$(id); if(n) n.remove(); });
+  room.querySelectorAll('.pop-heart').forEach(n=>n.remove());
+  room.classList.remove('toying');
+  $('btn-toy').firstChild.textContent = '깃털 놀이';
+  $('btn-swap').disabled = false;
+  const played = roomCats.filter(rc=>rc.hearts>0).map(rc=>rc.slug);
+  // 겹침 규칙 되돌리기: 남과 겹친 고양이만 빈 자리로 걸어가고, 나머지는 잠깐 쉬었다 원래대로 돌아다닌다
+  const b = roomBox();
+  for(const rc of roomCats){
+    rc.el.classList.remove('chase'); setPose(rc,'sit');
+    delete rc.fun; delete rc.hearts; delete rc.run;
+    const clash = roomCats.some(o=>o!==rc && closeness(rc, rc.x/100*b.W, rc.y/100*b.H, o, o.x/100*b.W, o.y/100*b.H)<1);
+    if(clash){
+      const [nx,ny] = findSpot(rc);
+      if(reduceMotion){ rc.x=nx; rc.y=ny; place(rc); } else walkTo(rc, nx, ny);
+    }else if(!reduceMotion){
+      rc.t = setTimeout(()=>wander(rc), rnd(1500,4000));
+    }
+  }
+  // 보상 (하루 1번)
+  const mine = played.filter(s=>dex[s]);
+  if(!mine.length){ toast(T.moved?'조금 더 놀면 하트가 뿅 나와요':'방을 문지르면 깃털이 움직여요'); return; }
+  if(!T.reward || toyDoneToday()){ toast('재밌었다냥! 보상은 내일 또 받아요'); return; }
+  busy = true;
+  let r = null;
+  try{ r = await saveBonus('_toy', mine, TOY_XP, {n:mine.length}); }catch(e){ r = null; }
+  busy = false;
+  if(!r){ toast('보상을 저장하지 못했어요. 네트워크를 확인해 주세요'); return; }
+  if(r.already){ house._toy = r.mark; toast('오늘 보상은 이미 받았어요'); renderBar(); return; }
+  Object.assign(house, r.upd);
+  tickets = r.tickets;
+  if(!DEMO) lsSet('rcm_gacha_tickets', String(tickets));
+  const names = Object.keys(r.upd).filter(k=>k[0]!=='_').map(s=>BY[s].name);
+  toast(names.join('·')+' 친밀도 +'+TOY_XP);
+  r.ups.forEach(u=>{ if(u.hearts>=5 && u.before<5) addBadge(u.slug); });
+  if(r.ups.length) setTimeout(()=>toast(r.ups.map(u=>BY[u.slug].name+' 하트 '+u.hearts+'개').join(', ')+'! 가챠권 +'+r.gain+'장'), 2600);
+  renderTop(); renderList(); renderBar();
+}
+$('btn-toy').addEventListener('click', ()=>{ if(TOY) toyEnd(); else toyStart(); });
+
+// ── 시작 ──
+async function start(){
+  await Promise.all(residents().map(c=>probeArt(c.slug)));
+  try{ await document.fonts.ready; }catch(e){}   // 이름표 너비를 글꼴이 들어온 뒤에 잰다
+  renderAll();
+  const open = qs.get('open');
+  if(open && dex[open]) openCat(open);
+  window.__houseReady = true; // 화면 준비 끝 (스크린샷 도구가 기다리는 표시)
+}
+
+if(DEMO){
+  // 체험용 가짜 데이터: 입주 10마리(그림 있는 9 + 사진 1), 하트 0~5단계 고루 (?empty=1 이면 빈 하우스)
+  $('demo-tag').hidden = false;
+  user = {nickname:'체험 손님'};
+  tickets = 3;
+  if(qs.get('empty')!=='1'){
+    const pick = (s,first,n)=>BY[s]?{[s]:{first,n}}:{};
+    dex = {...pick('cheese',daysAgo(40),6), ...pick('kumi',daysAgo(21),3), ...pick('hotteok',daysAgo(9),2), ...pick('moa',daysAgo(4),1), ...pick('jeolmi',daysAgo(1),1),
+           ...pick('fenner',daysAgo(15),2), ...pick('kongddeok',daysAgo(12),2), ...pick('sogo',daysAgo(7),1), ...pick('buweong',daysAgo(3),1), ...pick('shine',daysAgo(2),1)};
+    // ?n=3 처럼 주면 앞에서부터 그 마리 수만 (적을 때 모양 확인용)
+    const nOnly = parseInt(qs.get('n'),10);
+    if(nOnly>0) dex = Object.fromEntries(Object.entries(dex).slice(0,nOnly));
+    house = {
+      cheese:  {xp:104, day:today(),    fed:1, played:0, pets:2},   // 하트 5 (단짝), 오늘 돌봄
+      kumi:    {xp:52,  day:daysAgo(1), fed:1, played:1, pets:3},   // 하트 3
+      hotteok: {xp:23,  day:daysAgo(5), fed:1, played:0, pets:1},   // 하트 1, 다음 하트 2점 전
+      jeolmi:  {xp:6,   day:daysAgo(1), fed:1, played:1, pets:0},   // 하트 0
+      fenner:  {xp:30,  day:daysAgo(2), fed:1, played:1, pets:1},   // 하트 2 (큰 고양이 1.2)
+      kongddeok:{xp:12, day:daysAgo(3), fed:1, played:0, pets:0},   // 하트 1 (작은 고양이 0.8)
+      // moa: 아직 돌본 적 없음
+    };
+  }
+  await start();
+}else{
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js");
+  const { getAuth, onAuthStateChanged } = await import("https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js");
+  const { getFirestore, doc, getDoc, runTransaction } = await import("https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js");
+  const app = initializeApp({
+    apiKey: "AIzaSyBqxMZf8xDfaQ1oAheXJAuYbWBBfZBkgvI",
+    authDomain: "roofcatmeplay.firebaseapp.com",
+    projectId: "roofcatmeplay",
+    storageBucket: "roofcatmeplay.firebasestorage.app",
+    messagingSenderId: "793320259272",
+    appId: "1:793320259272:web:7ba8355067b03edc2b2ffd"
+  });
+  const auth = getAuth(app);
+  fb = {db:getFirestore(app), doc, runTransaction};
+  onAuthStateChanged(auth, async u=>{
+    if(!u){ location.href='login.html'; return; }
+    uid = u.uid;
+    try{
+      const snap = await getDoc(doc(fb.db,'users',uid));
+      user = snap.exists() ? snap.data() : {};
+    }catch(e){ user = {}; toast('정보를 불러오지 못했어요'); }
+    if(!user.nickname){ try{ user.nickname = localStorage.getItem('rcm_nickname')||u.displayName||''; }catch(e){} }
+    dex = user.dex||{};
+    tickets = user.tickets||0;
+    house = user.house||{};
+    await start();
+  });
+}
+</script>
+</body>
+</html>
