@@ -45,7 +45,7 @@
     .plant{position:absolute;left:3%;top:36%;width:13%;aspect-ratio:1/1.6;}
 
     /* 방 안의 고양이 */
-    .cat{position:absolute;width:84px;height:84px;margin:-84px 0 0 -42px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition-property:left,top;transition-timing-function:linear;}
+    .cat{--s:1;position:absolute;width:calc(84px*var(--s));height:calc(84px*var(--s));margin:calc(-84px*var(--s)) 0 0 calc(-42px*var(--s));padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition-property:left,top;transition-timing-function:linear;}
     .cat:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:50%;}
     .cat .body{position:relative;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;}
     .cat .body::after{content:"";position:absolute;left:18%;right:18%;bottom:-3px;height:8px;border-radius:50%;background:rgba(122,74,46,.18);z-index:-1;}
@@ -103,6 +103,7 @@
     .stage{position:relative;height:210px;margin:-20px -20px 0;border-radius:20px 20px 0 0;background:#FBF0D9;background-image:repeating-linear-gradient(90deg,transparent 0 26px,rgba(226,169,59,.16) 26px 30px);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;}
     .stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:58px;background:#E9C9A0;border-top:3px solid #7A4A2E;}
     .stage .who{position:relative;z-index:1;width:180px;height:180px;margin-bottom:14px;display:flex;align-items:flex-end;justify-content:center;}
+    .stage .who.has-art{width:calc(160px*var(--s,1));height:calc(160px*var(--s,1));}
     .stage .who img.art{width:100%;height:100%;object-fit:contain;}
     .stage .who .ph{width:150px;height:150px;border-radius:50%;overflow:hidden;border:4px solid #7A4A2E;background:#F0D9C4;box-shadow:0 0 0 4px #fff;display:flex;align-items:center;justify-content:center;margin-bottom:8px;}
     .stage .who .ph img{width:100%;height:100%;object-fit:cover;}
@@ -283,21 +284,25 @@ function applyCare(rec, kind, day){
 }
 const residents = () => CATS.filter(c=>dex[c.slug]);
 
-// ── 그림: images/house/<slug>/walk.png·sit.png, 없으면 사진을 동그랗게 ──
+// ── 그림: images/house/<slug>/walk.webp·sit.webp, 없으면 사진을 동그랗게 ──
+// 그림은 모두 '일반 고양이' 크기로 그려 두고, 크고 작은 차이는 배율로만 낸다 (사장님 확정값)
+const ART_SCALE = {fenner:1.2, kongddeok:0.8, jeolmi:0.9, sogo:0.9, buweong:0.9};
+const scaleOf = slug => artOk[slug] ? (ART_SCALE[slug]||1) : 1;
+const artSrc = (slug,pose) => 'images/house/'+slug+'/'+pose+'.webp';
 const artOk = {}; // slug → true/false
 function probeArt(slug){
   if(slug in artOk) return Promise.resolve(artOk[slug]);
   return new Promise(res=>{
     const im = new Image();
-    im.onload = ()=>{artOk[slug]=true;res(true);};
+    im.onload = ()=>{artOk[slug]=true;res(true);(new Image()).src=artSrc(slug,'walk');}; // 걷는 그림 미리 받아 두기
     im.onerror = ()=>{artOk[slug]=false;res(false);};
-    im.src = 'images/house/'+slug+'/sit.png';
+    im.src = artSrc(slug,'sit');
   });
 }
 const ICON_CAT = '<svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="rgba(74,63,58,.45)" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M10 22 L12 7 L22 14 Q24 13.6 26 14 L36 7 L38 22 Q40 33 24 40 Q8 33 10 22Z"/><circle cx="18" cy="24" r="1.6"/><circle cx="30" cy="24" r="1.6"/></svg>';
 function photoHtml(slug){return '<div class="ph">'+ICON_CAT.replace('<svg ','<svg style="position:absolute" ')+'<img src="images/cats/'+slug+'.webp" alt="" style="position:relative" onerror="this.remove()"></div>';}
 function charHtml(slug,pose){
-  return artOk[slug] ? '<img class="art" src="images/house/'+slug+'/'+pose+'.png" alt="" decoding="async">' : photoHtml(slug);
+  return artOk[slug] ? '<img class="art" src="'+artSrc(slug,pose)+'" alt="" decoding="async">' : photoHtml(slug);
 }
 
 const HEART_ON  = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.9A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 7.8 6.3Z" fill="#E8412A" stroke="#7A4A2E" stroke-width="1.8" stroke-linejoin="round"/></svg>';
@@ -321,7 +326,7 @@ function renderList(){
     const b = document.createElement('button');
     b.type='button'; b.className='mate';
     b.setAttribute('aria-label', c.name+', 하트 '+h+'개, 돌보기');
-    b.innerHTML = (artOk[c.slug]?'<div class="ph"><img class="art" src="images/house/'+c.slug+'/sit.png" alt=""></div>':photoHtml(c.slug))+
+    b.innerHTML = (artOk[c.slug]?'<div class="ph"><img class="art" src="'+artSrc(c.slug,'sit')+'" alt=""></div>':photoHtml(c.slug))+
       '<span class="tn">'+esc(c.name)+'</span>'+heartsHtml(h);
     b.addEventListener('click',()=>openCat(c.slug));
     g.appendChild(b);
@@ -347,6 +352,7 @@ function renderRoom(){
     const x = FLOOR.x0 + (FLOOR.x1-FLOOR.x0)*((i+0.5)/pick.length) + rnd(-4,4);
     const y = rnd(FLOOR.y0+4, FLOOR.y1);
     const rc = {slug:c.slug, el, x, y, t:0};
+    el.style.setProperty('--s', scaleOf(c.slug));
     el.innerHTML = '<div class="body">'+charHtml(c.slug,'sit')+'</div><span class="zz" aria-hidden="true">z</span>'+
       (heartsOf(recOf(c.slug).xp)>=5?BADGE:'')+'<span class="nm">'+esc(c.name)+'</span>';
     place(rc);
@@ -363,7 +369,7 @@ function place(rc){
 }
 function setPose(rc,pose){
   const img = rc.el.querySelector('img.art');
-  if(img) img.src = 'images/house/'+rc.slug+'/'+pose+'.png';
+  if(img) img.src = artSrc(rc.slug,pose);
 }
 // 천천히 걷다가, 가끔 앉거나 잔다
 function wander(rc){
@@ -444,7 +450,7 @@ function openCat(slug){
   const c = BY[slug], e = dex[slug]||{};
   openSheet(
     '<button type="button" class="x" id="c-close" aria-label="닫기">'+ICON_X+'</button>'+
-    '<div class="stage" id="stage"><div class="who">'+charHtml(slug,'sit')+'</div></div>'+
+    '<div class="stage" id="stage"><div class="who'+(artOk[slug]?' has-art" style="--s:'+scaleOf(slug):'')+'">'+charHtml(slug,'sit')+'</div></div>'+
     '<p class="info-no">NO.'+String(NO[slug]).padStart(2,'0')+'</p>'+
     '<div class="hrow" id="c-head" aria-live="polite">'+catHeadHtml(slug)+'</div>'+
     '<div id="c-lv" aria-live="polite"></div>'+
@@ -471,7 +477,7 @@ async function playFx(kind, slug){
     st.classList.add('eat');
   }else if(kind==='play'){
     st.insertAdjacentHTML('beforeend','<div class="fx ball">'+BALL+'</div>');
-    if(artOk[slug]){ const img=st.querySelector('img.art'); if(img) img.src='images/house/'+slug+'/walk.png'; }
+    if(artOk[slug]){ const img=st.querySelector('img.art'); if(img) img.src=artSrc(slug,'walk'); }
     st.classList.add('play');
   }else{
     [-34,0,30].forEach((dx,i)=>st.insertAdjacentHTML('beforeend','<div class="fx heart" style="--dx:'+dx+'px;animation-delay:'+(i*.25)+'s;margin-left:'+(dx-13)+'px">'+BIG_HEART+'</div>'));
@@ -479,7 +485,7 @@ async function playFx(kind, slug){
   }
   await wait(reduceMotion?400:1600);
   st.classList.remove('eat','play','pet');
-  if(artOk[slug]){ const img=st.querySelector('img.art'); if(img) img.src='images/house/'+slug+'/sit.png'; }
+  if(artOk[slug]){ const img=st.querySelector('img.art'); if(img) img.src=artSrc(slug,'sit'); }
 }
 
 // 저장: 체험 모드는 메모리만, 실제는 Firestore 트랜잭션 (house.<slug> + tickets)
@@ -557,18 +563,21 @@ async function start(){
 }
 
 if(DEMO){
-  // 체험용 가짜 데이터: 입주 5마리, 하트 0~5단계 고루 (?empty=1 이면 빈 하우스)
+  // 체험용 가짜 데이터: 입주 10마리(그림 있는 9 + 사진 1), 하트 0~5단계 고루 (?empty=1 이면 빈 하우스)
   $('demo-tag').hidden = false;
   user = {nickname:'체험 손님'};
   tickets = 3;
   if(qs.get('empty')!=='1'){
     const pick = (s,first,n)=>BY[s]?{[s]:{first,n}}:{};
-    dex = {...pick('cheese',daysAgo(40),6), ...pick('kumi',daysAgo(21),3), ...pick('hotteok',daysAgo(9),2), ...pick('moa',daysAgo(4),1), ...pick('jeolmi',daysAgo(1),1)};
+    dex = {...pick('cheese',daysAgo(40),6), ...pick('kumi',daysAgo(21),3), ...pick('hotteok',daysAgo(9),2), ...pick('moa',daysAgo(4),1), ...pick('jeolmi',daysAgo(1),1),
+           ...pick('fenner',daysAgo(15),2), ...pick('kongddeok',daysAgo(12),2), ...pick('sogo',daysAgo(7),1), ...pick('buweong',daysAgo(3),1), ...pick('shine',daysAgo(2),1)};
     house = {
       cheese:  {xp:104, day:today(),    fed:1, played:0, pets:2},   // 하트 5 (단짝), 오늘 돌봄
       kumi:    {xp:52,  day:daysAgo(1), fed:1, played:1, pets:3},   // 하트 3
       hotteok: {xp:23,  day:daysAgo(5), fed:1, played:0, pets:1},   // 하트 1, 다음 하트 2점 전
       jeolmi:  {xp:6,   day:daysAgo(1), fed:1, played:1, pets:0},   // 하트 0
+      fenner:  {xp:30,  day:daysAgo(2), fed:1, played:1, pets:1},   // 하트 2 (큰 고양이 1.2)
+      kongddeok:{xp:12, day:daysAgo(3), fed:1, played:0, pets:0},   // 하트 1 (작은 고양이 0.8)
       // moa: 아직 돌본 적 없음
     };
   }
