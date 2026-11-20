@@ -442,7 +442,7 @@ const residents = () => CATS.filter(c=>dex[c.slug]);
 
 // ── 그림: images/house/<slug>/walk.webp·sit.webp, 없으면 사진을 동그랗게 ──
 // 그림은 모두 '일반 고양이' 크기로 그려 두고, 크고 작은 차이는 배율로만 낸다 (사장님 확정값)
-const ART_SCALE = {fenner:1.2, kongddeok:0.8, jeolmi:0.9, sogo:0.9, buweong:0.9};
+const ART_SCALE = {fenner:1.2, kongddeok:0.8, jeolmi:0.9, sogo:0.9, buweong:0.9, leo:1.1, raengi:0.85, jini:0.85};
 const scaleOf = slug => artOk[slug] ? (ART_SCALE[slug]||1) : 1;
 const artSrc = (slug,pose) => 'images/house/'+slug+'/'+pose+'.webp';
 const artOk = {}; // slug → true/false
