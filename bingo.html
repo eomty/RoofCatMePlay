@@ -50,7 +50,18 @@
     .overlay.open{display:flex;}
     .sheet{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:480px;padding:14px 20px 32px;display:flex;flex-direction:column;gap:14px;max-height:90vh;overflow:auto;}
     .sheet-handle{width:36px;height:4px;background:#E0D8D4;border-radius:2px;align-self:center;}
-    .sheet-name{font-size:22px;font-weight:800;color:var(--roof);text-align:center;}
+    .sheet-name{font-size:22px;font-weight:800;color:var(--roof);text-align:center;word-break:keep-all;}
+    .sheet-top{display:flex;flex-direction:column;align-items:center;gap:6px;}
+    .lv-chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.5;}
+    .lv-chip:empty{display:none;}
+    .lv-chip.easy{background:#E6F4EA;color:#2E6B43;}
+    .lv-chip.normal{background:#FBF0D9;color:#7A5A16;}
+    .lv-chip.hard{background:#FCE4DC;color:#9C2A14;}
+
+    /* 칸 미션 바꾸기 */
+    .reroll{display:flex;flex-direction:column;gap:6px;}
+    .rcm-btn.reroll-btn{height:48px;font-size:15px;background:#EEF7FA;border:1.5px solid #8EC5D6;color:#2F6E84;}
+    .rcm-btn.reroll-btn:disabled{background:#F4EFE8;border:1.5px solid var(--line);color:#6F655D;}
 
     /* 업로드 */
     .upload-wrap{position:relative;border:2px dashed #E4572E;border-radius:14px;padding:26px;text-align:center;background:#FFF3EA;cursor:pointer;}
@@ -66,7 +77,7 @@
     .result.ng{color:var(--roof-text);}
 
     /* 토스트 */
-    .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:#4A3F3A;color:#FBF0D9;padding:14px 22px;border-radius:12px;font-size:14px;font-weight:700;z-index:2000;transition:transform .4s;max-width:92vw;text-align:center;pointer-events:none;}
+    .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:#4A3F3A;color:#FBF0D9;padding:14px 22px;border-radius:12px;font-size:14px;font-weight:700;z-index:2000;transition:transform .4s;width:max-content;max-width:92vw;text-align:center;word-break:keep-all;pointer-events:none;}
     .toast.show{transform:translateX(-50%) translateY(0);}
   </style>
 </head>
@@ -97,7 +108,10 @@
 <div class="overlay" id="overlay" onclick="overlayClick(event)">
   <div class="sheet">
     <div class="sheet-handle"></div>
-    <div class="sheet-name" id="sh-name"></div>
+    <div class="sheet-top">
+      <span class="lv-chip" id="sh-lv"></span>
+      <div class="sheet-name" id="sh-name"></div>
+    </div>
     <div class="upload-wrap" id="upload-wrap">
       <input type="file" accept="image/*" capture="environment" id="photo-input" onchange="handlePhoto(this)">
       <span class="upload-ico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C9301B" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
@@ -110,6 +124,10 @@
     <button type="button" class="rcm-btn judge-btn" id="judge-btn" onclick="judgePhoto()">AI 집사에게 판정받기</button>
     <div class="loading" id="loading">AI 집사가 확인 중…</div>
     <div class="result" id="result"></div>
+    <div class="reroll" id="reroll-box">
+      <button type="button" class="rcm-btn reroll-btn" id="reroll-btn" onclick="rerollCell()">다른 미션 받기</button>
+      <div class="note-small" id="reroll-note"></div>
+    </div>
     <button type="button" class="rcm-btn ghost" onclick="closeModal()">닫기</button>
   </div>
 </div>
@@ -140,67 +158,95 @@ const WORKER_URL = 'https://super-mouse-c9f8.eom732.workers.dev';
 // ── 미션 풀 ─────────────────────────────────────────────────────
 // 풀에서 뺀 번호: 15·20·25·26 + 31·35·40·42·43·45·48·49·52·53·59·60·61·65·71·72·75·76 (판정 서버에는 지난 보드 호환용으로 남아 있음)
 const ALL = [
-  {id:1, emoji:'🍞', name:'식빵 자세',           desc:'고양이가 앞발을 몸 아래에 접고 네모나게 웅크려 앉아있다'},
-  {id:2, emoji:'🧼', name:'그루밍 중',            desc:'고양이가 자신의 몸을 핥거나 앞발로 얼굴을 닦으며 그루밍하고 있다'},
-  {id:3, emoji:'😮', name:'하품하는 고양이',       desc:'고양이가 입을 크게 벌리고 하품하고 있다'},
-  {id:4, emoji:'😴', name:'자고 있는 고양이',      desc:'고양이가 눈을 감고 잠들어 있다'},
-  {id:5, emoji:'🏔️',name:'높은 곳의 고양이',      desc:'고양이가 선반, 냉장고 위, 캣타워 등 높은 곳에 있다'},
-  {id:6, emoji:'🐱', name:'배 보이고 누운 고양이', desc:'고양이가 배를 위로 향하게 하여 드러누워 있다'},
-  {id:7, emoji:'🐈', name:'2마리 붙어있음',        desc:'두 마리의 고양이가 서로 붙어서 앉아있거나 누워있다'},
-  {id:8, emoji:'🐈‍⬛',name:'3마리 이상 한 컷',    desc:'사진 한 장에 고양이가 3마리 이상 보인다'},
-  {id:9, emoji:'🖤', name:'까만 고양이',           desc:'검은색 털의 고양이가 사진에 있다'},
-  {id:10,emoji:'🤍', name:'흰 고양이',             desc:'흰색 털의 고양이가 사진에 있다'},
-  {id:11,emoji:'🐯', name:'줄무늬 고양이',         desc:'줄무늬(타비) 패턴의 고양이가 사진에 있다'},
-  {id:12,emoji:'🪟', name:'창문 옆 고양이',        desc:'고양이가 창문 근처에 있거나 창문을 바라보고 있다'},
-  {id:13,emoji:'📡', name:'꼬리 세운 고양이',      desc:'고양이 꼬리가 위로 곧게 바짝 세워져 있다'},
-  {id:14,emoji:'🐾', name:'젤리 보이는 고양이',    desc:'고양이의 발바닥(젤리)이 카메라에 보인다'},
-  {id:16,emoji:'📦', name:'박스 속 고양이',        desc:'고양이가 박스, 가방, 용기 등의 안에 들어가 있다'},
-  {id:17,emoji:'📸', name:'카메라 정면 고양이',    desc:'고양이가 카메라를 정면으로 바라보고 있다'},
-  {id:18,emoji:'🌀', name:'꼬리 감은 고양이',      desc:'고양이가 꼬리를 몸 주위로 감싸며 앉아있다'},
-  {id:19,emoji:'🙆', name:'기지개 켜는 고양이',    desc:'고양이가 앞발을 앞으로 쭉 뻗고 기지개를 켜고 있다'},
-  {id:21,emoji:'👃', name:'코 맞대는 고양이',      desc:'두 고양이가 서로 코를 맞대고 있다'},
-  {id:22,emoji:'🗼', name:'캣타워 고양이',         desc:'고양이가 캣타워에 올라가 있다'},
-  {id:23,emoji:'🔄', name:'뒤돌아 앉은 고양이',   desc:'고양이가 뒤를 향해 앉아서 등이나 뒷모습이 보인다'},
-  {id:24,emoji:'😌', name:'눈 가늘게 뜬 고양이',  desc:'고양이가 눈을 반쯤 감고 가늘게 뜨고 있다'},
+  {id:1, lv:'easy', emoji:'🍞', name:'식빵 자세',           desc:'고양이가 앞발을 몸 아래에 접고 네모나게 웅크려 앉아있다'},
+  {id:2, lv:'normal', emoji:'🧼', name:'그루밍 중',            desc:'고양이가 자신의 몸을 핥거나 앞발로 얼굴을 닦으며 그루밍하고 있다'},
+  {id:3, lv:'hard', emoji:'😮', name:'하품하는 고양이',       desc:'고양이가 입을 크게 벌리고 하품하고 있다'},
+  {id:4, lv:'easy', emoji:'😴', name:'자고 있는 고양이',      desc:'고양이가 눈을 감고 잠들어 있다'},
+  {id:5, lv:'easy', emoji:'🏔️',name:'높은 곳의 고양이',      desc:'고양이가 선반, 냉장고 위, 캣타워 등 높은 곳에 있다'},
+  {id:6, lv:'normal', emoji:'🐱', name:'배 보이고 누운 고양이', desc:'고양이가 배를 위로 향하게 하여 드러누워 있다'},
+  {id:7, lv:'normal', emoji:'🐈', name:'2마리 붙어있음',        desc:'두 마리의 고양이가 서로 붙어서 앉아있거나 누워있다'},
+  {id:8, lv:'normal', emoji:'🐈‍⬛',name:'3마리 이상 한 컷',    desc:'사진 한 장에 고양이가 3마리 이상 보인다'},
+  {id:9, lv:'easy', emoji:'🖤', name:'까만 고양이',           desc:'검은색 털의 고양이가 사진에 있다'},
+  {id:10,lv:'easy', emoji:'🤍', name:'흰 고양이',             desc:'흰색 털의 고양이가 사진에 있다'},
+  {id:11,lv:'easy', emoji:'🐯', name:'줄무늬 고양이',         desc:'줄무늬(타비) 패턴의 고양이가 사진에 있다'},
+  {id:12,lv:'normal', emoji:'🪟', name:'창문 옆 고양이',        desc:'고양이가 창문 근처에 있거나 창문을 바라보고 있다'},
+  {id:13,lv:'normal', emoji:'📡', name:'꼬리 세운 고양이',      desc:'고양이 꼬리가 위로 곧게 바짝 세워져 있다'},
+  {id:14,lv:'normal', emoji:'🐾', name:'젤리 보이는 고양이',    desc:'고양이의 발바닥(젤리)이 카메라에 보인다'},
+  {id:16,lv:'normal', emoji:'📦', name:'박스 속 고양이',        desc:'고양이가 박스, 가방, 용기 등의 안에 들어가 있다'},
+  {id:17,lv:'easy', emoji:'📸', name:'카메라 정면 고양이',    desc:'고양이가 카메라를 정면으로 바라보고 있다'},
+  {id:18,lv:'normal', emoji:'🌀', name:'꼬리 감은 고양이',      desc:'고양이가 꼬리를 몸 주위로 감싸며 앉아있다'},
+  {id:19,lv:'hard', emoji:'🙆', name:'기지개 켜는 고양이',    desc:'고양이가 앞발을 앞으로 쭉 뻗고 기지개를 켜고 있다'},
+  {id:21,lv:'hard', emoji:'👃', name:'코 맞대는 고양이',      desc:'두 고양이가 서로 코를 맞대고 있다'},
+  {id:22,lv:'easy', emoji:'🗼', name:'캣타워 고양이',         desc:'고양이가 캣타워에 올라가 있다'},
+  {id:23,lv:'normal', emoji:'🔄', name:'뒤돌아 앉은 고양이',   desc:'고양이가 뒤를 향해 앉아서 등이나 뒷모습이 보인다'},
+  {id:24,lv:'normal', emoji:'😌', name:'눈 가늘게 뜬 고양이',  desc:'고양이가 눈을 반쯤 감고 가늘게 뜨고 있다'},
   // ── 추가 미션 (27~76) ──
-  {id:27,  emoji:'🪑', name:'꼿꼿이 앉은 고양이', desc:'고양이가 엉덩이를 바닥에 대고 등을 곧게 세운 채 앉아있다'},
-  {id:28,  emoji:'🗿', name:'스핑크스 자세', desc:'고양이가 앞발을 앞으로 쭉 내밀고 배를 바닥에 댄 채 엎드려 있다'},
-  {id:29,  emoji:'🛌', name:'옆으로 누운 고양이', desc:'고양이가 몸의 한쪽 옆면을 바닥에 대고 누워있다'},
-  {id:30,  emoji:'🍥', name:'동그랗게 만 고양이', desc:'고양이가 몸을 동그랗게 말고 웅크리고 있다'},
-  {id:32,  emoji:'🤲', name:'앞발 모은 고양이', desc:'고양이가 두 앞발을 가지런히 모으고 앉아있다'},
-  {id:33,  emoji:'🦿', name:'뒷다리 쭉 뻗은 고양이', desc:'고양이가 뒷다리 한쪽 이상을 앞이나 위로 쭉 뻗고 있다'},
-  {id:34,  emoji:'🚶', name:'걷는 고양이', desc:'고양이가 걷고 있는 모습이며 네 발 중 일부가 바닥에서 떨어져 있다'},
-  {id:36,  emoji:'😛', name:'메롱 고양이', desc:'고양이가 혀를 입 밖으로 내밀고 있다'},
-  {id:37,  emoji:'👂', name:'귀 쫑긋 고양이', desc:'고양이의 두 귀가 앞쪽으로 곧게 서 있다'},
-  {id:38,  emoji:'🔍', name:'얼굴 클로즈업', desc:'고양이 얼굴이 사진의 절반 이상을 차지하도록 가까이서 찍혔다'},
-  {id:39,  emoji:'👤', name:'옆모습 고양이', desc:'고양이 얼굴의 옆모습(측면)이 보인다'},
-  {id:41,  emoji:'📏', name:'길게 쭉 누운 고양이', desc:'고양이가 몸을 길게 쭉 펴고 누워있다'},
-  {id:44,  emoji:'🦶', name:'뒷발로 긁는 고양이', desc:'고양이가 뒷발로 자기 몸(귀, 목, 옆구리 등)을 긁고 있다'},
-  {id:46,  emoji:'🧀', name:'치즈 고양이', desc:'주황색 또는 노란 치즈색 털의 고양이가 사진에 있다'},
-  {id:47,  emoji:'🌫️', name:'회색 고양이', desc:'회색 또는 푸른빛 회색 털의 고양이가 사진에 있다'},
-  {id:50,  emoji:'🦁', name:'털 긴 고양이', desc:'털이 길고 풍성한 장모종 고양이가 사진에 있다'},
-  {id:51,  emoji:'🔵', name:'파란 눈 고양이', desc:'눈동자가 파란색인 고양이가 사진에 있다'},
-  {id:54,  emoji:'🌸', name:'분홍 코 고양이', desc:'코가 분홍색인 고양이가 사진에 있다'},
-  {id:55,  emoji:'🧦', name:'흰 양말 고양이', desc:'발끝이 흰색인 고양이가 사진에 있다'},
-  {id:56,  emoji:'🛋️', name:'쿠션 위 고양이', desc:'고양이가 쿠션이나 방석 위에 있다'},
-  {id:57,  emoji:'🪵', name:'스크래처 고양이', desc:'고양이가 스크래처 위에 있거나 스크래처를 긁고 있다'},
-  {id:58,  emoji:'💺', name:'의자·소파 위 고양이', desc:'고양이가 의자나 소파 위에 있다'},
-  {id:62,  emoji:'🧸', name:'장난감 앞 고양이', desc:'고양이가 장난감 가까이에 있거나 장난감을 바라보고 있다'},
-  {id:63,  emoji:'🫣', name:'빼꼼 고양이', desc:'고양이가 벽이나 물건 뒤에서 얼굴 일부만 내밀고 있다'},
-  {id:64,  emoji:'📐', name:'구석 고양이', desc:'고양이가 방이나 가구의 구석에 몸을 붙이고 있다'},
-  {id:66,  emoji:'🧱', name:'벽에 기댄 고양이', desc:'고양이가 벽이나 가구에 몸을 기대고 있다'},
-  {id:67,  emoji:'↔️', name:'마주 본 두 마리', desc:'두 마리의 고양이가 서로 마주 보고 있다'},
-  {id:68,  emoji:'💤', name:'같이 낮잠', desc:'두 마리 이상의 고양이가 한 사진에서 모두 자고 있다'},
-  {id:69,  emoji:'👯', name:'같은 색 두 마리', desc:'털 색이 같은 고양이 두 마리가 한 사진에 있다'},
-  {id:70,  emoji:'🌈', name:'다른 색 두 마리', desc:'털 색이 서로 다른 고양이 두 마리가 한 사진에 있다'},
-  {id:73,  emoji:'👀', name:'같은 곳 보는 두 마리', desc:'두 마리 이상의 고양이가 같은 방향을 바라보고 있다'},
-  {id:74,  emoji:'🛏️', name:'세 마리 누워 있음', desc:'고양이 세 마리 이상이 한 사진에서 모두 누워있다'},
+  {id:27,  lv:'normal', emoji:'🪑', name:'꼿꼿이 앉은 고양이', desc:'고양이가 엉덩이를 바닥에 대고 등을 곧게 세운 채 앉아있다'},
+  {id:28,  lv:'normal', emoji:'🗿', name:'스핑크스 자세', desc:'고양이가 앞발을 앞으로 쭉 내밀고 배를 바닥에 댄 채 엎드려 있다'},
+  {id:29,  lv:'normal', emoji:'🛌', name:'옆으로 누운 고양이', desc:'고양이가 몸의 한쪽 옆면을 바닥에 대고 누워있다'},
+  {id:30,  lv:'easy', emoji:'🍥', name:'동그랗게 만 고양이', desc:'고양이가 몸을 동그랗게 말고 웅크리고 있다'},
+  {id:32,  lv:'normal', emoji:'🤲', name:'앞발 모은 고양이', desc:'고양이가 두 앞발을 가지런히 모으고 앉아있다'},
+  {id:33,  lv:'hard', emoji:'🦿', name:'뒷다리 쭉 뻗은 고양이', desc:'고양이가 뒷다리 한쪽 이상을 앞이나 위로 쭉 뻗고 있다'},
+  {id:34,  lv:'normal', emoji:'🚶', name:'걷는 고양이', desc:'고양이가 걷고 있는 모습이며 네 발 중 일부가 바닥에서 떨어져 있다'},
+  {id:36,  lv:'hard', emoji:'😛', name:'메롱 고양이', desc:'고양이가 혀를 입 밖으로 내밀고 있다'},
+  {id:37,  lv:'easy', emoji:'👂', name:'귀 쫑긋 고양이', desc:'고양이의 두 귀가 앞쪽으로 곧게 서 있다'},
+  {id:38,  lv:'easy', emoji:'🔍', name:'얼굴 클로즈업', desc:'고양이 얼굴이 사진의 절반 이상을 차지하도록 가까이서 찍혔다'},
+  {id:39,  lv:'easy', emoji:'👤', name:'옆모습 고양이', desc:'고양이 얼굴의 옆모습(측면)이 보인다'},
+  {id:41,  lv:'normal', emoji:'📏', name:'길게 쭉 누운 고양이', desc:'고양이가 몸을 길게 쭉 펴고 누워있다'},
+  {id:44,  lv:'hard', emoji:'🦶', name:'뒷발로 긁는 고양이', desc:'고양이가 뒷발로 자기 몸(귀, 목, 옆구리 등)을 긁고 있다'},
+  {id:46,  lv:'easy', emoji:'🧀', name:'치즈 고양이', desc:'주황색 또는 노란 치즈색 털의 고양이가 사진에 있다'},
+  {id:47,  lv:'easy', emoji:'🌫️', name:'회색 고양이', desc:'회색 또는 푸른빛 회색 털의 고양이가 사진에 있다'},
+  {id:50,  lv:'easy', emoji:'🦁', name:'털 긴 고양이', desc:'털이 길고 풍성한 장모종 고양이가 사진에 있다'},
+  {id:51,  lv:'normal', emoji:'🔵', name:'파란 눈 고양이', desc:'눈동자가 파란색인 고양이가 사진에 있다'},
+  {id:54,  lv:'easy', emoji:'🌸', name:'분홍 코 고양이', desc:'코가 분홍색인 고양이가 사진에 있다'},
+  {id:55,  lv:'easy', emoji:'🧦', name:'흰 양말 고양이', desc:'발끝이 흰색인 고양이가 사진에 있다'},
+  {id:56,  lv:'normal', emoji:'🛋️', name:'쿠션 위 고양이', desc:'고양이가 쿠션이나 방석 위에 있다'},
+  {id:57,  lv:'normal', emoji:'🪵', name:'스크래처 고양이', desc:'고양이가 스크래처 위에 있거나 스크래처를 긁고 있다'},
+  {id:58,  lv:'normal', emoji:'💺', name:'의자·소파 위 고양이', desc:'고양이가 의자나 소파 위에 있다'},
+  {id:62,  lv:'normal', emoji:'🧸', name:'장난감 앞 고양이', desc:'고양이가 장난감 가까이에 있거나 장난감을 바라보고 있다'},
+  {id:63,  lv:'hard', emoji:'🫣', name:'빼꼼 고양이', desc:'고양이가 벽이나 물건 뒤에서 얼굴 일부만 내밀고 있다'},
+  {id:64,  lv:'normal', emoji:'📐', name:'구석 고양이', desc:'고양이가 방이나 가구의 구석에 몸을 붙이고 있다'},
+  {id:66,  lv:'normal', emoji:'🧱', name:'벽에 기댄 고양이', desc:'고양이가 벽이나 가구에 몸을 기대고 있다'},
+  {id:67,  lv:'hard', emoji:'↔️', name:'마주 본 두 마리', desc:'두 마리의 고양이가 서로 마주 보고 있다'},
+  {id:68,  lv:'hard', emoji:'💤', name:'같이 낮잠', desc:'두 마리 이상의 고양이가 한 사진에서 모두 자고 있다'},
+  {id:69,  lv:'normal', emoji:'👯', name:'같은 색 두 마리', desc:'털 색이 같은 고양이 두 마리가 한 사진에 있다'},
+  {id:70,  lv:'easy', emoji:'🌈', name:'다른 색 두 마리', desc:'털 색이 서로 다른 고양이 두 마리가 한 사진에 있다'},
+  {id:73,  lv:'hard', emoji:'👀', name:'같은 곳 보는 두 마리', desc:'두 마리 이상의 고양이가 같은 방향을 바라보고 있다'},
+  {id:74,  lv:'hard', emoji:'🛏️', name:'세 마리 누워 있음', desc:'고양이 세 마리 이상이 한 사진에서 모두 누워있다'},
 ];
 
 const BINGO_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const REWARD_CELL  = 2;
 const REWARD_LINE  = 5;
 const REWARD_CLEAR = 30;
+
+// ── 난이도 · 판 만들기 ──────────────────────────────────────────
+const LV_NAME    = {easy:'쉬움', normal:'보통', hard:'어려움'};
+const BOARD_MIX  = {easy:4, normal:3, hard:2};   // 9칸 구성
+const CENTER     = 4;                             // 가운데 칸에는 어려움을 두지 않음
+const REROLL_MAX = 3;                             // 칸 미션 바꾸기 하루 횟수
+
+function shuffle(a){
+  const r=[...a];
+  for(let i=r.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; }
+  return r;
+}
+function poolOf(lv){ return ALL.filter(m=>m.lv===lv); }
+// 옛 보드(lv 없음) 호환: id 로 ALL 에서 난이도를 찾는다
+function lvOf(m){ return ALL.find(a=>a.id===m?.id)?.lv || m?.lv || null; }
+
+function makeBoard(){
+  const hard = shuffle(poolOf('hard')).slice(0,BOARD_MIX.hard);
+  const rest = shuffle([
+    ...shuffle(poolOf('easy')).slice(0,BOARD_MIX.easy),
+    ...shuffle(poolOf('normal')).slice(0,BOARD_MIX.normal)
+  ]);
+  const hardPos = shuffle([0,1,2,3,5,6,7,8]).slice(0,BOARD_MIX.hard);
+  const board = Array(9).fill(null);
+  hardPos.forEach((p,k)=>{ board[p]=hard[k]; });
+  for(let i=0;i<9;i++) if(!board[i]) board[i]=rest.shift();
+  return board.map(m=>({...m}));
+}
 
 // ── 상태 (Firestore 캐시) ───────────────────────────────────────
 let userRef   = null;
@@ -209,6 +255,8 @@ let state     = [];
 let doneLines = new Set();
 let curCell   = -1;
 let curPhoto  = null;
+let rerollsUsed = 0;
+let rerolling   = false;
 
 function today(){
   const d=new Date();
@@ -224,8 +272,9 @@ onAuthStateChanged(auth, async user => {
 
 async function initBingo(){
   // 새 보드 미리 생성 (transaction 안에서 랜덤 생성 금지)
-  const candidateMissions = [...ALL].sort(()=>Math.random()-.5).slice(0,9);
-  let committedMissions, committedState, committedLines, committedNick;
+  const candidateMissions = makeBoard();
+  let committedMissions, committedState, committedLines, committedNick, committedRerolls;
+  let madeNew = false;
 
   try{
     await runTransaction(db, async tx=>{
@@ -233,17 +282,22 @@ async function initBingo(){
       if(!snap.exists()) throw new Error('NO_USER');
       const data = snap.data();
       committedNick = data.nickname || '손님';
+      madeNew = false;   // transaction 재시도 대비
 
       if(data.bingoDate === today()){
         // 이미 오늘 보드 있음 — 그대로 사용
         committedMissions = data.bingoMissions || [];
         committedState    = data.bingoState    || Array(9).fill(false);
         committedLines    = data.bingoLines    || [];
+        const rr = data.bingoRerolls;
+        committedRerolls  = (rr && rr.date === today()) ? (rr.used||0) : 0;
       } else {
         // 새 보드 생성 — transaction 안에서 저장
         committedMissions = candidateMissions;
         committedState    = Array(9).fill(false);
         committedLines    = [];
+        committedRerolls  = 0;
+        madeNew           = true;
         tx.update(userRef, {
           bingoDate:     today(),
           bingoMissions: committedMissions,
@@ -253,10 +307,16 @@ async function initBingo(){
       }
     });
 
+    // 바꾸기 횟수 0 기록은 보드 저장과 따로 (보안 규칙이 새 필드를 막아도 보드는 살린다)
+    if(madeNew){
+      updateDoc(userRef, {bingoRerolls:{date:today(), used:0}}).catch(()=>{});
+    }
+
     // commit 성공 후 로컬 반영
     missions  = committedMissions;
     state     = committedState;
     doneLines = new Set(committedLines);
+    rerollsUsed = committedRerolls;
     document.getElementById('hdr-nick').textContent = committedNick + '님의 빙고판';
     localStorage.setItem('rcm_nickname', committedNick);
     render();
@@ -297,16 +357,108 @@ function updateProg(){
 // ── 모달 ────────────────────────────────────────────────────────
 function openModal(i){
   curCell=i; curPhoto=null;
-  const m=missions[i];
-  document.getElementById('sh-name').textContent  = m.name;
+  fillSheetMission(missions[i]);
   document.getElementById('upload-wrap').style.display = 'block';
   document.getElementById('photo-preview').style.display = 'none';
   document.getElementById('judge-btn').style.display = 'none';
   document.getElementById('loading').style.display = 'none';
   document.getElementById('result').style.display = 'none';
   document.getElementById('photo-input').value = '';
+  updateRerollUI();
   document.getElementById('overlay').classList.add('open');
 }
+
+function fillSheetMission(m){
+  document.getElementById('sh-name').textContent = m.name;
+  const lv = lvOf(m), chip = document.getElementById('sh-lv');
+  chip.className   = 'lv-chip' + (lv ? ' '+lv : '');
+  chip.textContent = lv ? LV_NAME[lv] : '';
+}
+
+// 바꾸기 버튼: 사진을 고르기 전, 아직 안 한 칸에서만 보인다
+function updateRerollUI(){
+  const box  = document.getElementById('reroll-box');
+  const btn  = document.getElementById('reroll-btn');
+  const note = document.getElementById('reroll-note');
+  const show = curCell>=0 && !state[curCell] && !curPhoto;
+  box.style.display = show ? 'flex' : 'none';
+  if(!show) return;
+  const left = Math.max(0, REROLL_MAX - rerollsUsed);
+  btn.textContent = rerolling ? '바꾸는 중…' : '다른 미션 받기 (남은 '+left+'번)';
+  btn.disabled    = rerolling || left===0;
+  note.textContent = left===0
+    ? '오늘 바꾸기를 다 썼어요. 내일 다시 3번 바꿀 수 있어요.'
+    : '같은 난이도의 다른 미션으로 바뀌어요 (하루 '+REROLL_MAX+'번)';
+}
+
+// ── 칸 미션 바꾸기 (Firestore transaction) ────────────────────
+window.rerollCell = async function(){
+  const idx = curCell;
+  if(idx<0 || state[idx] || rerolling || rerollsUsed>=REROLL_MAX) return;
+  const lv = lvOf(missions[idx]);
+  if(!lv){ showToast('이 칸은 바꿀 수 없어요.'); return; }
+  // 후보 순서는 밖에서 미리 섞는다 (transaction 안에서 랜덤 금지)
+  const order = shuffle(poolOf(lv));
+  let newMission, newUsed;
+
+  rerolling = true; updateRerollUI();
+  try{
+    await runTransaction(db, async tx=>{
+      const snap = await tx.get(userRef);
+      if(!snap.exists()) throw new Error('NO_USER');
+      const data = snap.data();
+      if(data.bingoDate !== today()) throw new Error('DATE_MISMATCH');
+      const currState = data.bingoState || Array(9).fill(false);
+      if(currState[idx]) throw new Error('ALREADY_DONE');
+      const serverMissions = [...(data.bingoMissions || [])];
+      if(serverMissions[idx]?.id !== missions[idx]?.id) throw new Error('BOARD_MISMATCH');
+      const rr   = data.bingoRerolls;
+      const used = (rr && rr.date === today()) ? (rr.used||0) : 0;
+      if(used >= REROLL_MAX) throw new Error('NO_REROLL');
+
+      const onBoard = new Set(serverMissions.map(m=>m?.id));
+      const pick = order.find(m=>!onBoard.has(m.id));
+      if(!pick) throw new Error('NO_CANDIDATE');
+
+      newMission = {...pick};
+      newUsed    = used + 1;
+      serverMissions[idx] = newMission;
+      tx.update(userRef, {
+        bingoMissions: serverMissions,
+        bingoRerolls:  {date: today(), used: newUsed}
+      });
+    });
+
+    // commit 성공 후 로컬 반영
+    missions[idx] = newMission;
+    rerollsUsed   = newUsed;
+    const cell = document.querySelectorAll('.cell')[idx];
+    if(cell){ cell.innerHTML = cellHTML(newMission, false); cell.classList.remove('just-done'); void cell.offsetWidth; cell.classList.add('just-done'); }
+    if(curCell===idx) fillSheetMission(newMission);
+    const left = REROLL_MAX - rerollsUsed;
+    showToast('미션을 바꿨어요. 남은 바꾸기 '+left+'번');
+  } catch(e){
+    const msg = e?.message || '';
+    if(msg==='NO_REROLL'){
+      rerollsUsed = REROLL_MAX;
+      showToast('오늘 바꾸기를 다 썼어요.');
+    } else if(msg==='NO_CANDIDATE'){
+      showToast('바꿀 수 있는 미션이 없어요.');
+    } else if(msg==='DATE_MISMATCH'){
+      showToast('날짜가 바뀌었어요. 새로고침 해주세요.');
+    } else if(msg==='ALREADY_DONE' || msg==='BOARD_MISMATCH'){
+      showToast('빙고판이 달라졌어요. 다시 불러올게요.');
+      rerolling = false; closeModal(); await initBingo(); return;
+    } else if(e?.code==='permission-denied' || /permission/i.test(msg)){
+      showToast('지금은 미션 바꾸기를 쓸 수 없어요. 직원에게 알려주세요.');
+    } else {
+      showToast('바꾸기에 실패했어요. 다시 시도해주세요.');
+    }
+  } finally{
+    rerolling = false;
+    updateRerollUI();
+  }
+};
 
 function closeModal(){
   document.getElementById('overlay').classList.remove('open');
@@ -328,6 +480,7 @@ window.handlePhoto = function(input){
     document.getElementById('upload-wrap').style.display = 'none';
     document.getElementById('judge-btn').style.display = 'block';
     document.getElementById('result').style.display = 'none';
+    updateRerollUI();
   });
 };
 
@@ -389,6 +542,7 @@ window.judgePhoto = async function(){
         document.getElementById('photo-input').value='';
         el.style.display='none';
         curPhoto=null;
+        updateRerollUI();
       }, 1500);
     }
   } catch(err){
@@ -454,6 +608,7 @@ async function markDone(idx){
     // commit 성공 후 로컬 상태 반영
     state     = committedState;
     doneLines = new Set(committedLines);
+    updateRerollUI();
 
     // UI 업데이트
     const cells = document.querySelectorAll('.cell');
