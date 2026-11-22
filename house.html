@@ -358,17 +358,19 @@ const ROOM_FAV = 3;                    // 그중 '요즘 돌본·친한' 고양�
 const QUIZ_N = 5;                      // 문제 수
 const QUIZ_MINE = 2;                   // 그중 우리 집 고양이 문제 수 (나머지는 아직 못 만난 고양이 위주)
 const QUIZ_XP = 1;                     // 오늘 첫 판에서 맞힌 우리 집 고양이마다 친밀도
-// 보기 3마리는 털색 묶음이 서로 다르게 (그림 23마리 기준, 2026-11-20 팀장이 그림 보고 나눔)
+// 보기 3마리는 털색 묶음이 서로 다르게 (그림 43마리 기준, 2026-11-20·11-22 팀장이 명부 모색·그림 보고 나눔)
 // 새 고양이 그림이 들어오면 여기에 넣는다. 없는 고양이는 퀴즈 보기에 안 나온다
 const FUR = {
   cream: ['kkingkang','rechel','shine','jeolmi','cheese','hotteok'],          // 크림·주황
-  gray:  ['berry','blue','flash'],                                             // 회색 단색
-  tabby: ['geumdong','geumbyeol','buweong','sogo','fenner','mungyi','silver'], // 줄무늬·은색 긴털
-  light: ['baekseol','andy','yeobi','hosi'],                                   // 흰색·얼굴만 진한 포인트
+  gray:  ['berry','blue','flash','judi','nik','tico','mudi','jini'],          // 회색 단색 (블루·라일락)
+  tabby: ['geumdong','geumbyeol','buweong','sogo','fenner','mungyi','silver',
+          'geumsil','onbyeol','rangi','elk','yeontan','leo'],                  // 줄무늬·은색 긴털
+  light: ['baekseol','andy','yeobi','hosi','dari','buzz','moa','pine','mocchi','raengi','meonji'], // 흰색·얼굴만 진한 포인트
   patch: ['circle','kongddeok'],                                               // 흰 바탕 얼룩
   black: ['kumi'],                                                             // 검정
+  fawn:  ['bini','shini'],                                                     // 아비시니안 폰 (옅은 갈색 단색)
 };
-const FUR_NEAR = [['gray','tabby'],['cream','light'],['patch','tabby']];   // 이 두 묶음도 서로 헷갈리니 같이 내지 않는다
+const FUR_NEAR = [['gray','tabby'],['cream','light'],['patch','tabby'],['fawn','cream'],['fawn','gray']];   // 이 두 묶음도 서로 헷갈리니 같이 내지 않는다
 // 깃털 놀이: 방을 문지르면 깃털이 따라오고 고양이가 쫓아온다. 하루 1번, 같이 논 우리 집 고양이 친밀도 +1
 const TOY_XP = 1;
 const TOY_HEART_S = 3.5;               // 깃털 가까이서 이만큼(초) 놀면 하트 뿅
