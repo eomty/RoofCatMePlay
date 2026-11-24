@@ -74,7 +74,8 @@
     .panel:focus{outline:none;}
     .panel{width:100%;max-width:480px;max-height:92vh;overflow:auto;background:#fff;border-radius:20px 20px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;animation:sheetUp .25s ease both;}
     @keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-    .pn-title{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.25;color:var(--roof);text-align:center;word-break:keep-all;}
+    .pn-title{font-family:var(--font-display);font-weight:400;font-size:26px;line-height:1.25;color:var(--roof);text-align:center;word-break:keep-all;text-wrap:balance;}
+    .pn-title.fail{color:#7A5A44;}
     .pn-text{font-size:14.5px;line-height:1.65;color:var(--ink-soft);text-align:center;word-break:keep-all;}
     .pn-text b{color:var(--roof-text);}
     .panel .acts{padding:4px 0 0;}
@@ -85,8 +86,8 @@
     .skipchk input{width:18px;height:18px;accent-color:var(--roof-btn);}
 
     /* 판정 중 / 결과 사진 */
-    .shot{position:relative;width:min(240px,70%);aspect-ratio:1;margin:0 auto;border-radius:14px;background:#F0D9C4;border:3px solid #fff;box-shadow:0 2px 12px rgba(74,63,58,.28);}
-    .shot img{width:100%;height:100%;object-fit:cover;display:block;border-radius:11px;}
+    .shot{position:relative;width:min(240px,70%,28vh);aspect-ratio:1;margin:0 auto;border-radius:14px;background:#F0D9C4;border:3px solid #fff;box-shadow:0 2px 12px rgba(74,63,58,.28);}
+    .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;border-radius:11px;}
     .shot.tilt{transform:rotate(-3deg);}
     .spin{width:34px;height:34px;margin:0 auto;border-radius:50%;border:4px solid #F1E6D2;border-top-color:var(--roof);animation:spin .9s linear infinite;}
     @keyframes spin{to{transform:rotate(360deg)}}
@@ -122,7 +123,7 @@
       <p class="nick" id="hdr-nick"></p>
       <a class="tk" href="gacha.html" aria-label="가챠권, 냥가챠로 이동">가챠권 <span id="tk-n">0</span>장</a>
     </div>
-    <p class="meet">지금까지 <b id="met-n">0</b>마리 만났어요 <span id="met-all" style="font-size:14px">/ 43마리</span></p>
+    <p class="meet">지금까지 <b id="met-n">0</b>마리 만났어요 <span id="met-all" style="font-size:14px"></span></p>
     <div class="bar"><div class="bar-fill" id="met-bar" style="width:0%"></div></div>
     <div class="ttl"><span class="rcm-pill" id="ttl-now">지나가는 손님</span><span class="next" id="ttl-next"></span></div>
   </section>
@@ -170,7 +171,7 @@ const db   = getFirestore(app);
 // 판정 서버 주소. 비워두면 임시 판정(항상 "맞음")으로 동작함
 const JUDGE_URL = 'https://rcm-dex-judge.eom732.workers.dev';
 // 테스트용 도감 초기화 버튼 표시 (오픈 전에 false로)
-const TEST_RESET = true;
+const TEST_RESET = false;
 // 가챠권 보상
 const R = { perCat:1, every:5, everyBonus:3, complete:10, repeat:1, repeatDaily:5 };
 // 칭호 (n = 만난 마리 수, 'ALL' = 전부)
@@ -192,10 +193,14 @@ try{
   document.body.innerHTML='<p style="padding:40px 20px;text-align:center;font-family:sans-serif;color:#4A3F3A">고양이 명단(cats.json)을 불러오지 못했어요.<br>새로고침해 주세요.</p>';
   throw e;
 }
-const CATS  = _catsData.cats.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+// 도감에서 빼는 고양이 (사장님 결정 2026-11-25: 먼지 제외). cats.json 은 공용이라 여기서만 뺀다
+const DEX_EXCLUDE = ['meonji'];
+const ALL_CATS = _catsData.cats.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+const CATS  = ALL_CATS.filter(c=>!DEX_EXCLUDE.includes(c.slug));   // 격자·진행·완성·칭호 모두 이 명단 기준
 const TOTAL = CATS.length;
 const NO    = Object.fromEntries(CATS.map((c,i)=>[c.slug,i+1]));
 const BY    = Object.fromEntries(CATS.map(c=>[c.slug,c]));
+const BY_ALL = Object.fromEntries(ALL_CATS.map(c=>[c.slug,c])); // "다른 고양이로 보여요" 이름 안내용
 const titleList = TITLES.map(x=>({n:x.n==='ALL'?TOTAL:x.n,t:x.t}));
 
 const ICON_CAT = '<svg width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="rgba(74,63,58,.38)" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10 22 L12 7 L22 14 Q24 13.6 26 14 L36 7 L38 22 Q40 33 24 40 Q8 33 10 22Z"/><circle cx="18" cy="24" r="1.6"/><circle cx="30" cy="24" r="1.6"/><path d="M22 29 h4"/></svg>';
@@ -223,8 +228,8 @@ function nextTitle(n){return titleList.find(x=>x.n>n)||null;}
 // ── 목표 고양이: 순서표(덱) 방식 ──
 // 처음에 못 만난 고양이를 한 번 섞어 순서표를 만들고, 그 순서대로 한 마리씩 보여준다.
 // 넘어간 고양이는 순서표를 한 바퀴 다 돈 뒤에야 다시 나온다. 전부 만났으면 전체를 섞어 돈다.
-// 레퍼런스 사진이 아직 없는 고양이는 목표에서 제외 (사진이 생기면 이 목록에서 빼기)
-const NO_PICK = ['meonji'];
+// 목표에서만 빼고 싶은 고양이 (도감 자체에서 빼는 건 위 DEX_EXCLUDE)
+const NO_PICK = [];
 let deck = [];
 function deckKey(){ return 'rcm_dex_deck_'+uid; }
 function pickableCats(){ return CATS.filter(c=>!NO_PICK.includes(c.slug)); }
@@ -270,7 +275,7 @@ function setTarget(slug){target=slug;lsSet('rcm_dex_target_'+uid,slug);}
 // ── 화면 그리기 ──
 function renderAll(){
   const n = metCount();
-  $('hdr-nick').textContent = user.nickname||'';
+  $('hdr-nick').textContent = user.nickname ? user.nickname+'님의 도감' : '내 도감';
   $('tk-n').textContent = tickets;
   $('met-n').textContent = n;
   $('met-all').textContent = '/ '+TOTAL+'마리';
@@ -418,7 +423,7 @@ async function judge(slug, b64, strict){
   const data = await res.json();
   const r = String(data.result||'').trim().toUpperCase();
   if(!['MATCH','NOT_MATCH','NO_CAT','FAKE'].includes(r)) throw new Error('JUDGE_BAD');
-  if(r==='NOT_MATCH' && data.other && BY[data.other.slug] && data.other.slug!==slug) lastOther = BY[data.other.slug];
+  if(r==='NOT_MATCH' && data.other && BY_ALL[data.other.slug] && data.other.slug!==slug) lastOther = BY_ALL[data.other.slug];
   return r;
 }
 
@@ -429,14 +434,14 @@ async function runJudge(strict){
   openSheet(
     '<div class="shot"><img src="'+curDataUrl+'" alt="찍은 사진"></div>'+
     '<div class="spin" role="progressbar" aria-label="판정 중"></div>'+
-    '<h3 class="pn-title">'+(strict?'한 번 더 꼼꼼히 살펴볼게요':'집사 눈으로 확인하는 중…')+'</h3>'+
+    '<h3 class="pn-title">'+(strict?'한 번 더 살펴볼게요':'확인하는 중…')+'</h3>'+
     '<p class="pn-text"><b>'+esc(c.name)+'</b>'+jo(c.name,'이/가')+' 맞는지 살펴보고 있어요<br><small style="color:#6F655D">최대 30초까지 걸릴 수 있어요</small></p>', false);
   let result;
   try{ result = await judge(target, curB64, strict); }
   catch(e){
     busy=false;
     openSheet(
-      '<h3 class="pn-title">연결이 불안정해요</h3><p class="pn-text">잠시 후 다시 시도해주세요. 찍은 사진은 그대로 있어요.</p>'+
+      '<h3 class="pn-title fail">연결이 불안정해요</h3><p class="pn-text">잠시 후 다시 시도해주세요. 찍은 사진은 그대로 있어요.</p>'+
       '<div class="acts"><button type="button" class="rcm-btn" id="r-retry">다시 판정하기</button><button type="button" class="rcm-btn ghost" id="r-close">닫기</button></div>');
     act('r-retry',()=>runJudge(strict)); act('r-close',closeSheet);
     return;
@@ -447,7 +452,7 @@ async function runJudge(strict){
     catch(e){
       busy=false;
       openSheet(
-        '<h3 class="pn-title">등록에 실패했어요</h3><p class="pn-text">고양이는 맞게 찍었어요! 네트워크를 확인하고 다시 눌러주세요.</p>'+
+        '<h3 class="pn-title fail">등록에 실패했어요</h3><p class="pn-text">고양이는 맞게 찍었어요! 네트워크를 확인하고 다시 눌러주세요.</p>'+
         '<div class="acts"><button type="button" class="rcm-btn" id="r-retry">다시 등록하기</button><button type="button" class="rcm-btn ghost" id="r-close">닫기</button></div>');
       act('r-retry',()=>{ busy=true; register(target).then(showMatch).catch(()=>{busy=false;toast('등록에 실패했어요');}); });
       act('r-close',closeSheet);
@@ -476,19 +481,19 @@ function showFail(result, wasStrict){
   if(result==='NOT_MATCH' && lastOther){
     // 닮은 다른 고양이로 보일 때: "호떡이 대신 샤인이를 찍었어요~"
     openSheet(shot+
-      '<h3 class="pn-title">'+esc(nick(c.name))+' 대신 '+esc(nick(lastOther.name))+'를 찍었어요~</h3>'+
+      '<h3 class="pn-title fail">'+esc(nick(c.name))+' 대신 '+esc(nick(lastOther.name))+'를 찍었어요~</h3>'+
       '<p class="pn-text">찍은 고양이는 <b>'+esc(lastOther.name)+'</b>'+jo(lastOther.name,'으로/로')+' 보여요. 이번 목표인 '+esc(c.name)+jo(c.name,'을/를')+' 찾아서 다시 찍어보세요.'+(wasStrict||rejudged?'':' 억울하다면 한 번 더 판정해드릴게요.')+'</p>'+
       failActions(!rejudged));
   }else if(result==='NOT_MATCH'){
     const again = wasStrict;
     openSheet(shot+
-      '<h3 class="pn-title">'+(again?'다시 봐도 '+esc(c.name)+jo(c.name,'이/가')+' 아닌 것 같아요':'음, '+esc(c.name)+jo(c.name,'이/가')+' 아닌 것 같아요')+'</h3>'+
+      '<h3 class="pn-title fail">'+(again?'다시 봐도 '+esc(c.name)+jo(c.name,'이/가')+' 아닌 것 같아요':'음, '+esc(c.name)+jo(c.name,'이/가')+' 아닌 것 같아요')+'</h3>'+
       '<p class="pn-text">'+(again?'얼굴과 무늬가 잘 보이게 다시 찍어보거나, 다른 고양이로 넘어가 보세요.':'얼굴과 털 무늬가 잘 보이게 다시 찍어보세요. 억울하다면 한 번 더 판정해드릴게요.')+'</p>'+
       failActions(!rejudged));
   }else if(result==='NO_CAT'){
-    openSheet(shot+'<h3 class="pn-title">고양이가 안 보여요</h3><p class="pn-text">사진에 고양이가 또렷하게 나오도록 다시 찍어주세요.</p>'+failActions(false));
+    openSheet(shot+'<h3 class="pn-title fail">고양이가 안 보여요</h3><p class="pn-text">사진에 고양이가 또렷하게 나오도록 다시 찍어주세요.</p>'+failActions(false));
   }else{
-    openSheet(shot+'<h3 class="pn-title">직접 찍은 사진이 아닌 것 같아요</h3><p class="pn-text">화면이나 인쇄물, 예전에 찍은 사진은 인정되지 않아요. 지금 눈앞의 고양이를 직접 찍어주세요.</p>'+failActions(false));
+    openSheet(shot+'<h3 class="pn-title fail">직접 찍은 사진이 아닌 것 같아요</h3><p class="pn-text">화면이나 인쇄물, 예전에 찍은 사진은 인정되지 않아요. 지금 눈앞의 고양이를 직접 찍어주세요.</p>'+failActions(false));
   }
   bindFail();
 }
@@ -505,13 +510,24 @@ async function register(slug){
     const map = {...(d.dex||{})};
     const e = map[slug];
     const day = today();
-    let reward=0, parts=[], isNew=!e, daily=null;
+    let reward=0, parts=[], isNew=!e, daily=null, paidUpd=null;
     if(isNew){
+      // 보상은 고양이마다·달성 숫자마다 처음 한 번만 (초기화 후 다시 등록해도 또 받지 않게)
+      // dexPaid = {cats:{slug:1}, best:보상 받은 최고 마리 수}. 초기화해도 지우지 않는다
+      const before = CATS.filter(c=>map[c.slug]).length;
+      const paid = (d.dexPaid && typeof d.dexPaid==='object') ? d.dexPaid : {};
+      const paidCats = {...(paid.cats||{})};
+      Object.keys(map).forEach(s=>{ paidCats[s]=1; });          // 예전 기록: 이미 도감에 있는 건 받은 것으로
+      const best = Math.max(Number(paid.best)||0, before);
       map[slug] = {first:day, n:1};
-      const n = CATS.filter(c=>map[c.slug]).length;
-      reward += R.perCat; parts.push(['새 고양이', R.perCat]);
-      if(n%R.every===0){ reward+=R.everyBonus; parts.push([n+'마리 달성', R.everyBonus]); }
-      if(n===TOTAL){ reward+=R.complete; parts.push(['도감 완성', R.complete]); }
+      const n = before+1;
+      if(!paidCats[slug]){ reward += R.perCat; parts.push(['새 고양이', R.perCat]); }
+      if(n>best){
+        if(n%R.every===0){ reward+=R.everyBonus; parts.push([n+'마리 달성', R.everyBonus]); }
+        if(n===TOTAL){ reward+=R.complete; parts.push(['도감 완성', R.complete]); }
+      }
+      paidCats[slug]=1;
+      paidUpd = {cats:paidCats, best:Math.max(best,n)};
     }else{
       map[slug] = {...e, n:(e.n||0)+1};
       const used = (d.dexDaily && d.dexDaily.date===day) ? (d.dexDaily.n||0) : 0;
@@ -520,6 +536,7 @@ async function register(slug){
     const upd = {dex:map};
     if(reward>0) upd.tickets = (d.tickets||0)+reward;
     if(daily) upd.dexDaily = daily;
+    if(paidUpd) upd.dexPaid = paidUpd;
     tx.update(ref, upd);
     out = {slug, isNew, reward, parts, map, tickets:(d.tickets||0)+reward, capped:(!isNew && reward===0), usedToday:daily?daily.n:R.repeatDaily};
   });
@@ -529,6 +546,12 @@ async function register(slug){
   return out;
 }
 
+// 보상 알약: 하나뿐이면 "가챠권 +1장 (새 고양이)" 한 줄, 보너스가 있을 때만 나눠 보여줌
+function rewardPills(o){
+  if(o.reward<=0) return '<p class="pn-text">다시 등록했어요. 가챠권은 고양이마다 처음 한 번만 받아요.</p>';
+  if(o.parts.length===1) return '<div class="rw"><span class="tot">가챠권 +'+o.reward+'장 ('+esc(o.parts[0][0])+')</span></div>';
+  return '<div class="rw">'+o.parts.map(p=>'<span>'+esc(p[0])+' +'+p[1]+'</span>').join('')+'<span class="tot">가챠권 +'+o.reward+'장</span></div>';
+}
 function showMatch(o){
   busy=false;
   const c = BY[o.slug];
@@ -541,7 +564,7 @@ function showMatch(o){
     body = '<div class="shot tilt"><img src="'+curDataUrl+'" alt="찍은 사진"><span class="stampok">등록 완료!</span></div>'+
       '<h3 class="pn-title">'+esc(c.name)+' 발견!</h3>'+
       '<p class="pn-text">NO.'+String(NO[c.slug]).padStart(2,'0')+' · 지금까지 <b>'+n+'마리</b> 만났어요</p>'+
-      '<div class="rw">'+o.parts.map(p=>'<span>'+esc(p[0])+' +'+p[1]+'</span>').join('')+'<span class="tot">가챠권 +'+o.reward+'장</span></div>'+
+      rewardPills(o)+
       (t1.t!==t0.t?'<div class="newttl">새 칭호: '+esc(t1.t)+'</div>':'')+
       (n>=TOTAL?'<p class="pn-text"><b>도감을 모두 채웠어요! 축하합니다 🎉</b></p>':'');
   }else{
@@ -580,12 +603,13 @@ function doSkip(){
 function openReset(){
   openSheet(
     '<h3 class="pn-title">도감을 초기화할까요?</h3>'+
-    '<p class="pn-text">만난 고양이 기록이 모두 지워져요.<br><b>가챠권은 그대로</b> 남아요.</p>'+
+    '<p class="pn-text">만난 고양이 기록이 모두 지워져요.<br><b>가챠권은 그대로</b> 남고, 다시 등록해도 가챠권을 또 받지는 않아요.</p>'+
     '<div class="acts"><button type="button" class="rcm-btn" id="x-go">초기화하기</button><button type="button" class="rcm-btn ghost" id="x-cancel">취소</button></div>');
   act('x-cancel',closeSheet);
   act('x-go',async()=>{
     try{
-      await updateDoc(doc(db,'users',uid),{dex:deleteField(), dexDaily:deleteField()});
+      // dexPaid(보상 받은 기록)·dexDaily(오늘 받은 횟수)는 지우지 않는다 → 초기화로 가챠권 반복 획득 불가
+      await updateDoc(doc(db,'users',uid),{dex:deleteField()});
       dex = {}; deck = [];
       setTarget(pickTarget());
       closeSheet(); renderAll(); window.scrollTo({top:0,behavior:'smooth'});
@@ -623,6 +647,19 @@ onAuthStateChanged(auth, async u=>{
   tickets = user.tickets||0;
   loadTarget();
   renderAll();
+});
+// 뒤로 가기로 돌아왔을 때(페이지 보관 상태) 가챠권·도감을 다시 읽음 (가챠에서 쓴 가챠권 반영)
+window.addEventListener('pageshow', async e=>{
+  if(!e.persisted || !uid) return;
+  try{
+    const snap = await getDoc(doc(db,'users',uid));
+    if(!snap.exists()) return;
+    user = {...user, ...snap.data()};
+    dex = user.dex||{};
+    tickets = user.tickets||0;
+    if(!target || !deckOk(target)) setTarget(pickTarget(target));
+    renderAll();
+  }catch(e){}
 });
 </script>
 </body>
