@@ -44,6 +44,8 @@
     .loading{text-align:center;color:var(--ink-soft);font-size:13px;display:none;}
     .inapp-note{background:#FFF4D6;border:1.5px solid #E8C766;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;color:var(--ink);margin-bottom:12px;word-break:keep-all;}
     .inapp-note[hidden]{display:none;}
+    /* 배지 한글: 공용 자간(.18em)이 한글엔 넓어 이 화면에서만 줄임 */
+    .rcm-hero-badge{letter-spacing:.06em;white-space:nowrap;}
     .inapp-note b{color:var(--roof-text);}
     .inapp-note button{margin-top:8px;width:100%;height:42px;border:none;border-radius:10px;background:var(--roof-btn);color:#fff;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;}
   </style>
@@ -52,7 +54,7 @@
 
 <div class="rcm-hero">
   <img class="rcm-hero-logo" src="../images/rcm-logo.png" alt="ROOF CAT ME">
-  <span class="rcm-hero-badge">PLAY</span>
+  <span class="rcm-hero-badge">냥도감</span>
   <img class="rcm-hero-cast trio" src="../images/hero-trio.png" alt="" width="480" height="360">
 </div>
 
