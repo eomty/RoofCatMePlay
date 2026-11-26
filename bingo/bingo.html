@@ -143,6 +143,42 @@
     .cel-title{font-size:26px;font-weight:800;color:var(--roof);margin-top:4px;}
     @keyframes celpop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
     @media (prefers-reduced-motion:reduce){.cel-card{animation:none;}}
+    /* 완주 축하: 자동으로 닫히지 않고 리뷰 카드를 보여 줌 (바깥 배경을 눌러야 닫힘) */
+    .celebrate.clear{cursor:default;}
+    .celebrate.clear .cel-card{width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;padding:18px 16px 14px;display:flex;flex-direction:column;gap:10px;cursor:default;}
+    .celebrate.clear .cel-emoji{font-size:36px;}
+    .celebrate.clear .cel-title{font-size:22px;margin-top:0;}
+    .rcm-btn.cel-close{height:44px;font-size:15px;flex:none;}
+    .rcm-btn.cel-close[hidden]{display:none;}
+
+    /* 리뷰 요청 카드 (완주 축하 창 + 완주한 판 아래) */
+    #review-wrap{padding:16px 0 0;}
+    #review-wrap[hidden]{display:none;}
+    .review-card{padding:16px 14px 14px;border-radius:14px;background:var(--ivory);border:1.5px solid var(--gold);text-align:center;display:flex;flex-direction:column;align-items:stretch;gap:10px;}
+    .review-card .rv-title{font-size:17px;font-weight:800;line-height:1.4;color:#8A2B16;word-break:keep-all;}
+    .review-card .rv-sub{font-size:13.5px;line-height:1.55;color:var(--ink);word-break:keep-all;}
+    .review-card .rv-btns{display:flex;flex-direction:column;align-items:center;gap:6px;}
+    .review-card .rv-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:54px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:18px;font-weight:800;line-height:1.2;text-decoration:none;white-space:nowrap;box-shadow:0 2px 0 var(--line);-webkit-tap-highlight-color:transparent;}
+    .review-card .rv-google svg{width:26px;height:26px;flex:0 0 26px;}
+    .review-card .rv-google:active{transform:translateY(2px);box-shadow:none;}
+    .review-card .rv-google-note{font-size:12px;line-height:1.5;color:var(--ink-soft);word-break:keep-all;}
+    .review-card .rv-naver{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;color:var(--ink-soft);font-size:12.5px;font-weight:700;line-height:1.4;text-decoration:none;}
+    .review-card .rv-naver b{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:0 0 16px;border-radius:3px;background:#03c75a;color:#fff;font-family:Arial,sans-serif;font-size:12px;font-weight:900;line-height:1;}
+    .review-card .rv-naver span{text-decoration:underline;text-underline-offset:3px;}
+    .review-card .rv-how{font-size:12.5px;font-weight:700;line-height:1.5;color:var(--roof-text);word-break:keep-all;}
+    .review-card a:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
+
+    /* 네이버 영수증 안내 창 (축하 창 1500 위, 토스트 2000 아래) */
+    #rv-modal{display:none;position:fixed;inset:0;z-index:1800;background:rgba(40,28,22,.55);align-items:center;justify-content:center;padding:16px;}
+    #rv-modal.show{display:flex;}
+    .rv-box{width:100%;max-width:320px;max-height:calc(100vh - 32px);overflow-y:auto;background:#fff;border:2px solid #F5C34B;border-radius:20px;padding:22px 20px 16px;text-align:center;box-shadow:0 8px 24px rgba(40,28,22,.25);display:flex;flex-direction:column;gap:8px;}
+    .rv-box .rv-warn{font-size:36px;line-height:1.2;}
+    .rv-box h3{font-size:18px;font-weight:800;line-height:1.4;color:var(--roof);word-break:keep-all;}
+    .rv-box p{font-size:14px;line-height:1.6;color:var(--ink);word-break:keep-all;}
+    .rv-box p b{font-weight:800;}
+    .rv-box .rv-small{font-size:12.5px;font-weight:700;color:#C9301B;}
+    .rv-box .rv-go{display:block;margin-top:6px;padding:14px 10px;border-radius:12px;background:#03c75a;color:#fff;font-size:16px;font-weight:800;line-height:1.3;text-decoration:none;}
+    .rcm-btn.rv-cancel{height:44px;font-size:15px;flex:none;}
 
     /* 토스트 (숨길 때 화면에 걸치지 않게 투명 처리) */
     .toast{position:fixed;bottom:calc(30px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(100px);background:#4A3F3A;color:#FBF0D9;padding:14px 22px;border-radius:12px;font-size:14px;font-weight:700;z-index:2000;transition:transform .4s,opacity .4s,visibility .4s;opacity:0;visibility:hidden;width:max-content;max-width:92vw;text-align:center;word-break:keep-all;pointer-events:none;}
@@ -180,6 +216,8 @@
     <div class="cell skel" aria-hidden="true"></div><div class="cell skel" aria-hidden="true"></div><div class="cell skel" aria-hidden="true"></div>
     <div class="cell skel" aria-hidden="true"></div><div class="cell skel" aria-hidden="true"></div><div class="cell skel" aria-hidden="true"></div>
   </div>
+
+  <div id="review-wrap" hidden></div>
 
   <div class="notes">
     <span class="legend" aria-label="칸 색: 하늘 쉬움, 노랑 보통, 보라 어려움"><span><i class="e"></i>쉬움</span><span><i class="n"></i>보통</span><span><i class="h"></i>어려움</span></span>
@@ -223,8 +261,20 @@
   </div>
 </div>
 
-<div class="celebrate" id="celebrate" onclick="hideCelebrate()" role="status">
-  <div class="cel-card"><div class="cel-emoji" id="cel-emoji">🎉</div><div class="cel-title" id="cel-title"></div></div>
+<div class="celebrate" id="celebrate" onclick="celebrateClick(event)" role="status">
+  <div class="cel-card" id="cel-card"><div class="cel-emoji" id="cel-emoji">🎉</div><div class="cel-title" id="cel-title"></div><div id="cel-review"></div><button type="button" class="rcm-btn ghost cel-close" id="cel-close" onclick="hideCelebrate()" hidden>닫기</button></div>
+</div>
+
+<div id="rv-modal" onclick="if(event.target===this)closeNaverGuide()">
+  <div class="rv-box" role="dialog" aria-modal="true" aria-labelledby="rv-m-title">
+    <div class="rv-warn" aria-hidden="true">🧾</div>
+    <h3 id="rv-m-title">네이버는 영수증이 필요해요!</h3>
+    <p>네이버 리뷰는 <b>영수증 인증 리뷰</b>로 작성해야 해요.</p>
+    <p>카운터에서 직원에게 영수증을 받아 주세요.</p>
+    <p class="rv-small">영수증 인증 없이 쓰면 리뷰가 사라질 수 있어요.</p>
+    <a class="rv-go" id="rv-go" href="https://m.place.naver.com/place/1161716705/review/visitor" target="_blank" rel="noopener" onclick="closeNaverGuide()">네이버 리뷰 쓰러 가기</a>
+    <button type="button" class="rcm-btn ghost rv-cancel" id="rv-cancel" onclick="closeNaverGuide()">닫기</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -600,23 +650,78 @@ function updateProg(){
   const pb = document.getElementById('prog-bingo');
   pb.textContent = '빙고 ' + doneLines.size + '줄';
   pb.classList.toggle('zero', doneLines.size === 0);   // 0줄은 회색
+  updateReviewWrap();
 }
 
-// ── 줄 완성·완주 축하 (1.5초, 누르면 닫힘) ──────────────────────
+// ── 리뷰 요청 카드 (완주 축하 창과 완주한 판 아래에 같은 마크업) ─
+const REVIEW_GOOGLE_URL = 'https://search.google.com/local/writereview?placeid=ChIJdzXsXQCZfDURXLVUzFG2dCg';
+const REVIEW_NAVER_URL  = 'https://m.place.naver.com/place/1161716705/review/visitor';
+const GOOGLE_LOGO_SVG = '<svg width="26" height="26" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"/></svg>';
+function reviewCardHTML(title){
+  return `<div class="review-card">
+    <div class="rv-title">${esc(title)}</div>
+    <div class="rv-sub">리뷰를 작성해 주시면 귀여운 고양이 포토카드를 드려요!</div>
+    <div class="rv-btns">
+      <a class="rv-google" href="${REVIEW_GOOGLE_URL}" target="_blank" rel="noopener">${GOOGLE_LOGO_SVG}구글 리뷰 쓰기</a>
+      <p class="rv-google-note">구글 계정으로 로그인 후 작성할 수 있어요.</p>
+      <a class="rv-naver" href="${REVIEW_NAVER_URL}" target="_blank" rel="noopener" onclick="openNaverGuide(event)"><b aria-hidden="true">N</b><span>네이버 리뷰로 참여하기 ›</span></a>
+    </div>
+    <div class="rv-how">리뷰를 쓴 화면을 카운터 직원에게 보여 주세요.</div>
+  </div>`;
+}
+// 완주한 판(9칸 모두 완료)이면 판 아래에 리뷰 카드를 보인다. 새 판이면 숨김
+function updateReviewWrap(){
+  const w = document.getElementById('review-wrap');
+  const full = missions.length===9 && state.length===9 && state.every(v=>v===true);
+  if(full && !w.firstElementChild) w.innerHTML = reviewCardHTML('🐾 오늘의 빙고 완주!');
+  w.hidden = !full;
+}
+// 네이버 안내 창 (영수증 인증 안내). 링크를 누르면 바로 이동하지 않고 이 창을 먼저 보여 준다
+let naverFrom = null;
+window.openNaverGuide = function(e){
+  if(e && e.preventDefault) e.preventDefault();
+  naverFrom = document.activeElement;
+  document.getElementById('rv-modal').classList.add('show');
+  document.getElementById('rv-cancel').focus();
+};
+window.closeNaverGuide = function(){
+  document.getElementById('rv-modal').classList.remove('show');
+  try{ naverFrom?.focus?.(); }catch(err){}
+  naverFrom = null;
+};
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && document.getElementById('rv-modal').classList.contains('show')) closeNaverGuide();
+});
+
+// ── 줄 완성(1.5초, 누르면 닫힘)·완주(리뷰 카드, 배경이나 [닫기]로 닫힘) 축하 ──
 let celTimer = null;
+let celClear = false;
 function celebrate({lines, clear}){
   if(!lines && !clear) return;
+  const box = document.getElementById('celebrate');
+  celClear = !!clear;
   document.getElementById('cel-emoji').textContent = clear ? '🏆' : '🎉';
   document.getElementById('cel-title').textContent = clear ? '빙고 완주!' : '빙고 ' + lines + '줄 완성!';
-  document.getElementById('celebrate').classList.add('show');
+  document.getElementById('cel-review').innerHTML = clear ? reviewCardHTML('🐾 포토카드 선물이 있어요') : '';
+  document.getElementById('cel-close').hidden = !clear;
+  box.classList.toggle('clear', !!clear);
+  box.setAttribute('role', clear ? 'dialog' : 'status');
+  if(clear){ box.setAttribute('aria-modal','true'); box.setAttribute('aria-label','빙고 완주 축하'); }
+  else { box.removeAttribute('aria-modal'); box.removeAttribute('aria-label'); }
+  box.classList.add('show');
   clearTimeout(celTimer);
-  celTimer = setTimeout(hideCelebrate, 1500);
+  if(!clear) celTimer = setTimeout(hideCelebrate, 1500);   // 완주는 자동으로 닫지 않는다
+  if(clear) box.querySelector('.cel-card').scrollTop = 0;
 }
 function hideCelebrate(){
   clearTimeout(celTimer);
   document.getElementById('celebrate').classList.remove('show');
 }
 window.hideCelebrate = hideCelebrate;
+// 줄 완성은 아무데나 누르면 닫힘, 완주는 바깥 배경을 눌렀을 때만 닫힘 (카드 안은 안 닫힘)
+window.celebrateClick = function(e){
+  if(!celClear || e.target===e.currentTarget) hideCelebrate();
+};
 
 // ── 사진 창 단계별 표시 ─────────────────────────────────────────
 const STAGE_IDS = ['upload-wrap','loading','photo-preview','repick-btn','judge-btn','result','reason','retry-photo','report-btn','save-retry'];
