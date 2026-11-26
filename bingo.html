@@ -84,8 +84,6 @@
     .legend .e{background:#EEF7FA;border-color:#8EC5D6;}
     .legend .n{background:#FBF0D9;border-color:#E2C58A;}
     .legend .h{background:#F2EDF9;border-color:#B9A6D9;}
-    .reward{display:inline-block;align-self:center;padding:6px 14px;border-radius:999px;background:var(--ivory);border:1.5px solid var(--gold);font-weight:700;color:#8A2B16;}
-    .reward[hidden]{display:none;}
 
     /* 오버레이 */
     .overlay{display:none;position:fixed;inset:0;background:rgba(40,28,22,.55);z-index:1000;align-items:flex-end;justify-content:center;}
@@ -143,8 +141,6 @@
     .cel-emoji{font-size:44px;line-height:1.2;}
     /* Jua 는 '냥빙고' 세 글자만 받으므로 축하 문구는 본문 글꼴로 */
     .cel-title{font-size:26px;font-weight:800;color:var(--roof);margin-top:4px;}
-    .cel-sub{font-size:13px;font-weight:700;color:var(--ink-soft);margin-top:4px;}
-    .cel-sub:empty{display:none;}
     @keyframes celpop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
     @media (prefers-reduced-motion:reduce){.cel-card{animation:none;}}
 
@@ -187,7 +183,6 @@
 
   <div class="notes">
     <span class="legend" aria-label="칸 색: 하늘 쉬움, 노랑 보통, 보라 어려움"><span><i class="e"></i>쉬움</span><span><i class="n"></i>보통</span><span><i class="h"></i>어려움</span></span>
-    <span class="reward" id="reward-info"></span>
     <span>고양이를 안거나 깨우지 말고 멀리서 담아 주세요.</span>
   </div>
 </div>
@@ -229,7 +224,7 @@
 </div>
 
 <div class="celebrate" id="celebrate" onclick="hideCelebrate()" role="status">
-  <div class="cel-card"><div class="cel-emoji" id="cel-emoji">🎉</div><div class="cel-title" id="cel-title"></div><div class="cel-sub" id="cel-sub"></div></div>
+  <div class="cel-card"><div class="cel-emoji" id="cel-emoji">🎉</div><div class="cel-title" id="cel-title"></div></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -253,8 +248,6 @@ const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db   = getFirestore(app);
 
-// 가챠권 표시 (단독판은 false: 가챠권은 계정에 계속 쌓이고 화면에만 안 보임)
-const SHOW_GACHA  = true;
 // 개인정보 처리방침 페이지 (본사가 올리면 링크가 저절로 보임)
 const PRIVACY_URL = 'privacy.html';
 
@@ -322,9 +315,6 @@ const ALL = [
 ];
 
 const BINGO_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-const REWARD_CELL  = 2;
-const REWARD_LINE  = 5;
-const REWARD_CLEAR = 30;
 
 // ── 난이도 · 판 만들기 ──────────────────────────────────────────
 const LV_NAME    = {easy:'쉬움', normal:'보통', hard:'어려움'};
@@ -606,9 +596,6 @@ function showDoneInfo(i){
 }
 
 function updateProg(){
-  const ri = document.getElementById('reward-info');
-  ri.hidden = !SHOW_GACHA;
-  if(SHOW_GACHA) ri.textContent = '가챠권  칸 +'+REWARD_CELL+' · 한 줄 +'+REWARD_LINE+' · 완주 +'+REWARD_CLEAR;
   document.getElementById('prog-done').textContent = state.filter(Boolean).length + ' / 9 완료';
   const pb = document.getElementById('prog-bingo');
   pb.textContent = '빙고 ' + doneLines.size + '줄';
@@ -621,9 +608,6 @@ function celebrate({lines, clear}){
   if(!lines && !clear) return;
   document.getElementById('cel-emoji').textContent = clear ? '🏆' : '🎉';
   document.getElementById('cel-title').textContent = clear ? '빙고 완주!' : '빙고 ' + lines + '줄 완성!';
-  document.getElementById('cel-sub').textContent = SHOW_GACHA
-    ? '가챠권 +' + (lines*REWARD_LINE + (clear?REWARD_CLEAR:0))
-    : '';
   document.getElementById('celebrate').classList.add('show');
   clearTimeout(celTimer);
   celTimer = setTimeout(hideCelebrate, 1500);
@@ -970,7 +954,7 @@ window.retrySave = function(){
 // ── 미션 완료 (Firestore transaction) ──────────────────────────
 // 돌려주는 값 status: 'ok' 저장됨 / 'retry' 다시 저장해 볼 수 있음 / 'stop' 판이 달라짐(다시 불러옴)
 async function markDone(idx, missionId){
-  let committedState, committedLines, newLineCount, total, isComplete;
+  let committedState, committedLines, newLineCount, isComplete;
   if(!Number.isInteger(idx) || idx<0 || idx>8) return {status:'stop'};
   if(missions[idx]?.id !== missionId) return {status:'stop'};
   const day = today();
@@ -1002,13 +986,9 @@ async function markDone(idx, missionId){
       });
       const allLines = [...currLines, ...newLines];
 
-      // 보상 계산
+      // 완주 여부·새 줄 수
       isComplete    = newState.every(Boolean);
       newLineCount  = newLines.length;
-      const cellR   = REWARD_CELL;
-      const lineR   = newLineCount * REWARD_LINE;
-      const clearR  = isComplete ? REWARD_CLEAR : 0;
-      total = cellR + lineR + clearR;
 
       // Firestore 업데이트 (임시 변수에 저장)
       committedState = newState;
@@ -1016,8 +996,7 @@ async function markDone(idx, missionId){
 
       tx.update(userRef, {
         bingoState: newState,
-        bingoLines: allLines,
-        tickets:    increment(total)
+        bingoLines: allLines
       });
     });
 
@@ -1035,19 +1014,8 @@ async function markDone(idx, missionId){
       renderStats();
     }
 
-    // localStorage 캐시 갱신 (gacha 등 다른 페이지 참조용)
-    const t = parseInt(localStorage.getItem('rcm_gacha_tickets')||'0');
-    localStorage.setItem('rcm_gacha_tickets', t + total);
-
-    // 합산 토스트
-    if(SHOW_GACHA){
-      const parts = ['칸 +'+REWARD_CELL];
-      if(newLineCount > 0) parts.push('빙고 +'+(newLineCount*REWARD_LINE));
-      if(isComplete) parts.push('완주 +'+REWARD_CLEAR);
-      showToast('가챠권 총 '+total+'개 획득  '+parts.join(' · '));
-    } else {
-      showToast(isComplete ? '빙고 완주! 축하해요 🎉' : newLineCount > 0 ? '빙고 '+newLineCount+'줄 완성!' : '미션 완료!');
-    }
+    // 토스트
+    showToast(isComplete ? '빙고 완주! 축하해요 🎉' : newLineCount > 0 ? '빙고 '+newLineCount+'줄 완성!' : '미션 완료!');
     return {status:'ok', lines:newLineCount, clear:isComplete};
   } catch(e){
     if(e.message==='ALREADY_DONE'){
