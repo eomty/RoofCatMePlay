@@ -5,8 +5,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
   <title>냥빙고 — 루프캣미</title>
+  <meta name="description" content="고양이를 관찰하고 사진을 찍어 빙고판을 채워요. 루프캣미 냥빙고">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ROOF CAT ME PLAY">
+  <meta property="og:title" content="냥빙고 — 루프캣미">
+  <meta property="og:description" content="고양이를 관찰하고 사진을 찍어 빙고판을 채워요">
+  <meta property="og:url" content="https://roofcatmeplay.web.app/bingo/bingo.html">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- 제목 글꼴(Jua)은 '냥빙고' 세 글자만 받는다. 본문 글꼴은 쓰는 굵기(400·700·800)만 -->
+  <link href="https://fonts.googleapis.com/css2?family=Jua&text=%EB%83%A5%EB%B9%99%EA%B3%A0&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../rcm-theme.css?v=15">
   <style>
     html{color-scheme:light;}
@@ -16,37 +24,63 @@
 
     /* 소개 + 진행 */
     .intro{display:flex;flex-direction:column;gap:6px;padding:22px 0 0;}
-    .nick{font-size:14px;color:var(--ink-soft);}
-    .intro p{font-size:14px;line-height:1.65;color:var(--ink-soft);word-break:keep-all;}
+    .nick{font-size:16px;font-weight:800;color:var(--ink);}
+    .stats{font-size:12.5px;font-weight:700;color:var(--ink-soft);}
+    .intro p{line-height:1.65;word-break:keep-all;}
+    .intro .lead{font-size:14px;color:var(--ink-soft);}
     .prog{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 4px;font-size:15px;font-weight:800;color:var(--ink-soft);}
     .prog-bingo{color:var(--roof-text);}
     .prog-bingo.zero{color:var(--ink-soft);}
     body.lock{overflow:hidden;}
 
+    /* 첫 이용 안내 */
+    .guide{margin-top:14px;padding:14px 16px;border-radius:14px;background:var(--ivory);border:1.5px solid var(--gold);display:flex;flex-direction:column;gap:10px;}
+    .guide[hidden]{display:none;}
+    .guide-title{font-size:15px;font-weight:800;color:#8A2B16;}
+    .guide ol{list-style:none;display:flex;flex-direction:column;gap:6px;counter-reset:st;}
+    .guide li{counter-increment:st;display:flex;gap:8px;align-items:baseline;font-size:13.5px;line-height:1.5;color:var(--ink);word-break:keep-all;}
+    .guide li::before{content:counter(st);flex:none;width:20px;height:20px;border-radius:50%;background:var(--roof-btn);color:#fff;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;}
+    .rcm-btn.guide-btn{height:44px;font-size:15px;}
+
     /* 그리드 */
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 0 0;width:100%;}
-    .cell{--bg:#EEF7FA;--bd:#8EC5D6;--t1:#8EC5D6;--t2:#5B98AD;position:relative;overflow:hidden;aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:16px 8px 12px;border-radius:14px;background:var(--bg);border:1.5px solid var(--bd);box-shadow:0 3px 0 var(--bd);cursor:pointer;transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent;}
-    .cell:nth-child(even){--bg:#FBF0D9;--bd:#E2C58A;--t1:#EBD3A2;--t2:#BF9F5C;}
+    .grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 0 0;width:100%;}
+    /* 칸 색 = 난이도 (쉬움 하늘 · 보통 노랑 · 어려움 보라) */
+    .cell{--bg:#EEF7FA;--bd:#8EC5D6;--t1:#8EC5D6;--t2:#5B98AD;position:relative;overflow:hidden;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:14px 6px 8px;border-radius:14px;background:var(--bg);border:1.5px solid var(--bd);box-shadow:0 3px 0 var(--bd);cursor:pointer;transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent;}
+    .cell.lv-normal{--bg:#FBF0D9;--bd:#E2C58A;--t1:#EBD3A2;--t2:#BF9F5C;}
+    .cell.lv-hard{--bg:#F2EDF9;--bd:#B9A6D9;--t1:#CDBFE6;--t2:#8C74B8;}
     /* 윗부분: 작은 기와 띠 */
     .cell::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background-color:var(--t1);background-image:radial-gradient(circle 8px at 50% 0,var(--t1) 0,var(--t1) 5.4px,var(--t2) 5.9px,var(--t2) 7px,var(--t1) 7.5px);background-size:16px 8px;}
-    /* 아래 왼쪽: 사진 찍는 칸이라는 표시 */
-    .cell::after{content:"";position:absolute;left:7px;bottom:6px;width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%234A3F3A' stroke-opacity='.38' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l1.5-2h7L17 8h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.2'/%3E%3C/svg%3E") center/contain no-repeat;}
     .cell:active{transform:translateY(3px);box-shadow:0 0 0 var(--bd);}
     .cell:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
-    .cell-name{position:relative;font-size:13.5px;line-height:1.4;font-weight:700;color:var(--ink);text-align:center;word-break:keep-all;}
+    .cell-emoji{position:relative;font-size:24px;line-height:1.1;}
+    .cell-name{position:relative;font-size:13px;line-height:1.35;font-weight:700;color:var(--ink);text-align:center;word-break:keep-all;}
     /* 완료: 기와색 + 발바닥 도장 */
-    .cell.done{--bg:#D14325;--bd:#B8321D;--t1:#B8321D;--t2:#E4572E;background:linear-gradient(180deg,#E4572E,#C9301B);cursor:default;}
-    .cell.done::after{left:auto;right:-8px;bottom:-8px;width:64px;height:64px;opacity:.2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='white'%3E%3Cellipse cx='32' cy='42' rx='14' ry='11'/%3E%3Cellipse cx='13' cy='28' rx='6' ry='8' transform='rotate(-18 13 28)'/%3E%3Cellipse cx='25' cy='15' rx='6' ry='8.5' transform='rotate(-6 25 15)'/%3E%3Cellipse cx='39' cy='15' rx='6' ry='8.5' transform='rotate(6 39 15)'/%3E%3Cellipse cx='51' cy='28' rx='6' ry='8' transform='rotate(18 51 28)'/%3E%3C/svg%3E") center/contain no-repeat;}
+    .cell.done{--bg:#D14325;--bd:#B8321D;--t1:#B8321D;--t2:#E4572E;background:linear-gradient(180deg,#E4572E,#C9301B);}
+    .cell.done::after{content:"";position:absolute;right:-8px;bottom:-8px;width:64px;height:64px;opacity:.2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='white'%3E%3Cellipse cx='32' cy='42' rx='14' ry='11'/%3E%3Cellipse cx='13' cy='28' rx='6' ry='8' transform='rotate(-18 13 28)'/%3E%3Cellipse cx='25' cy='15' rx='6' ry='8.5' transform='rotate(-6 25 15)'/%3E%3Cellipse cx='39' cy='15' rx='6' ry='8.5' transform='rotate(6 39 15)'/%3E%3Cellipse cx='51' cy='28' rx='6' ry='8' transform='rotate(18 51 28)'/%3E%3C/svg%3E") center/contain no-repeat;}
     .cell.done .cell-name{color:#fff;text-shadow:0 1px 2px rgba(80,20,10,.35);}
-    .cell-check{position:absolute;right:6px;bottom:6px;width:24px;height:24px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(80,20,10,.3);z-index:1;}
+    /* 완성된 줄의 칸: 금색 테두리 */
+    .cell.in-line{border-color:#F5C34B;box-shadow:0 3px 0 #C8901E,0 0 0 2px #F5C34B;}
+    .cell-check{position:absolute;right:4px;bottom:4px;width:20px;height:20px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(80,20,10,.3);z-index:1;}
     .cell-check svg{stroke:#C9301B;}
+    /* 줄 선은 칸 뒤에 깔아 칸 사이 틈으로만 보이게 (이름 글자를 가리지 않음) */
+    .grid > .cell{z-index:1;}
+    .bingo-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0;}
     @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
     .cell.just-done{animation:pop .4s ease;}
-    @media (prefers-reduced-motion:reduce){.cell.just-done{animation:none;}}
+    /* 불러오는 중 회색 칸 */
+    .cell.skel{--bg:#F3F0EC;--bd:#E6E0D8;cursor:default;}
+    .cell.skel::before{height:100%;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);background-size:220% 100%;animation:shimmer 1.3s linear infinite;}
+    @keyframes shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+    @media (prefers-reduced-motion:reduce){.cell.just-done{animation:none;}.cell.skel::before{animation:none;}}
 
     .notes{display:flex;flex-direction:column;gap:6px;padding:18px 0 36px;font-size:12.5px;line-height:1.6;color:var(--ink-soft);text-align:center;word-break:keep-all;}
+    .legend{display:flex;justify-content:center;gap:12px;font-weight:700;}
+    .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;border:1.5px solid;}
+    .legend .e{background:#EEF7FA;border-color:#8EC5D6;}
+    .legend .n{background:#FBF0D9;border-color:#E2C58A;}
+    .legend .h{background:#F2EDF9;border-color:#B9A6D9;}
     .reward{display:inline-block;align-self:center;padding:6px 14px;border-radius:999px;background:var(--ivory);border:1.5px solid var(--gold);font-weight:700;color:#8A2B16;}
-    .reward[hidden]{display:none;}   /* 단독판: 보상 안내 숨김이 실제로 먹게 */
+    .reward[hidden]{display:none;}
 
     /* 오버레이 */
     .overlay{display:none;position:fixed;inset:0;background:rgba(40,28,22,.55);z-index:1000;align-items:flex-end;justify-content:center;}
@@ -54,12 +88,15 @@
     .sheet{background:#fff;border-radius:22px 22px 0 0;width:100%;max-width:480px;padding:14px 20px calc(32px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;max-height:90vh;overflow:auto;}
     .sheet-handle{width:36px;height:4px;background:#E0D8D4;border-radius:2px;align-self:center;}
     .sheet-name{font-size:22px;font-weight:800;color:var(--roof);text-align:center;word-break:keep-all;}
+    .sheet-desc{font-size:13px;line-height:1.55;color:var(--ink-soft);text-align:center;word-break:keep-all;}
+    .care-note{font-size:12.5px;font-weight:700;line-height:1.5;color:#2F6E84;background:#EEF7FA;border-radius:10px;padding:6px 10px;text-align:center;word-break:keep-all;}
+    .care-note[hidden]{display:none;}
     .sheet-top{display:flex;flex-direction:column;align-items:center;gap:6px;}
     .lv-chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.5;}
     .lv-chip:empty{display:none;}
-    .lv-chip.easy{background:#E6F4EA;color:#2E6B43;}
+    .lv-chip.easy{background:#E3F2F7;color:#2F6E84;}
     .lv-chip.normal{background:#FBF0D9;color:#7A5A16;}
-    .lv-chip.hard{background:#FCE4DC;color:#9C2A14;}
+    .lv-chip.hard{background:#EEE7F8;color:#5B3F8C;}
 
     /* 칸 미션 바꾸기 */
     .reroll{display:flex;flex-direction:column;gap:6px;}
@@ -71,16 +108,40 @@
     .upload-wrap input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
     .upload-ico{display:flex;justify-content:center;margin-bottom:8px;}
     .upload-lbl{font-size:14px;font-weight:700;color:var(--roof-text);}
-    .note-small{font-size:12px;color:var(--ink-soft);text-align:center;line-height:1.6;padding:0 4px;}
+    .note-small{font-size:12px;color:var(--ink-soft);text-align:center;line-height:1.6;padding:0 4px;word-break:keep-all;}
+    .note-small a{color:var(--ink-soft);font-weight:700;}
+    .note-small a[hidden]{display:none;}
     #photo-preview{width:100%;border-radius:12px;display:none;max-height:200px;object-fit:cover;}
     .judge-btn{display:none;}
-    .loading{text-align:center;color:var(--ink-soft);font-size:14px;display:none;}
-    .result{text-align:center;font-size:17px;font-weight:800;display:none;padding:8px;}
+    .text-btn{display:none;align-self:center;background:none;border:0;padding:6px 10px;font-family:inherit;font-size:13px;font-weight:700;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+    .text-btn:disabled{text-decoration:none;cursor:default;}
+    .loading{text-align:center;color:var(--ink-soft);font-size:14px;line-height:1.6;display:none;}
+    .paws{display:flex;justify-content:center;gap:8px;margin-bottom:6px;}
+    .paws i{width:9px;height:9px;border-radius:50%;background:var(--roof-btn);opacity:.25;animation:paw 1.2s ease-in-out infinite;}
+    .paws i:nth-child(2){animation-delay:.2s;}
+    .paws i:nth-child(3){animation-delay:.4s;}
+    @keyframes paw{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+    @media (prefers-reduced-motion:reduce){.paws i{animation:none;opacity:.6;}}
+    .result{text-align:center;font-size:17px;font-weight:800;display:none;padding:8px 8px 0;word-break:keep-all;}
     .result.ok{color:#2E7D4F;}
     .result.ng{color:var(--roof-text);}
     .result.wait{color:var(--ink-soft);}
-    .save-retry{display:none;}
+    .reason{display:none;text-align:center;font-size:14px;font-weight:700;line-height:1.5;color:var(--ink-soft);margin-top:-8px;word-break:keep-all;}
+    .reason:empty{display:none !important;}   /* 옛 워커처럼 이유가 없으면 줄 자체를 숨김 */
+    .save-retry,.retry-photo{display:none;}
     .rcm-btn:disabled{opacity:.5;cursor:default;}
+
+    /* 줄 완성·완주 축하 */
+    .celebrate{display:none;position:fixed;inset:0;z-index:1500;align-items:center;justify-content:center;background:rgba(40,28,22,.35);cursor:pointer;}
+    .celebrate.show{display:flex;}
+    .cel-card{background:#fff;border:2px solid #F5C34B;border-radius:20px;padding:22px 30px;text-align:center;box-shadow:0 8px 24px rgba(40,28,22,.25);animation:celpop .35s ease;}
+    .cel-emoji{font-size:44px;line-height:1.2;}
+    /* Jua 는 '냥빙고' 세 글자만 받으므로 축하 문구는 본문 글꼴로 */
+    .cel-title{font-size:26px;font-weight:800;color:var(--roof);margin-top:4px;}
+    .cel-sub{font-size:13px;font-weight:700;color:var(--ink-soft);margin-top:4px;}
+    .cel-sub:empty{display:none;}
+    @keyframes celpop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+    @media (prefers-reduced-motion:reduce){.cel-card{animation:none;}}
 
     /* 토스트 (숨길 때 화면에 걸치지 않게 투명 처리) */
     .toast{position:fixed;bottom:calc(30px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(100px);background:#4A3F3A;color:#FBF0D9;padding:14px 22px;border-radius:12px;font-size:14px;font-weight:700;z-index:2000;transition:transform .4s,opacity .4s,visibility .4s;opacity:0;visibility:hidden;width:max-content;max-width:92vw;text-align:center;word-break:keep-all;pointer-events:none;}
@@ -93,8 +154,19 @@
 
 <div class="page">
   <div class="intro">
-    <p class="nick" id="hdr-nick"></p>
-    <p>고양이를 관찰하고 사진을 찍어 올리면 AI 집사가 확인해요. 칸을 누르고 사진을 올려 보세요.</p>
+    <p class="nick" id="hdr-nick">오늘의 빙고판</p>
+    <p class="stats" id="stats" hidden></p>
+    <p class="lead">칸을 누르고 고양이 사진을 올리면 AI 집사가 확인해요.</p>
+  </div>
+
+  <div class="guide" id="guide" hidden>
+    <p class="guide-title">이렇게 놀아요</p>
+    <ol>
+      <li>빙고판의 칸을 눌러 미션을 확인해요</li>
+      <li>미션에 맞는 고양이를 사진으로 찍어요</li>
+      <li>AI 집사가 맞다고 하면 칸이 채워져요</li>
+    </ol>
+    <button type="button" class="rcm-btn guide-btn" onclick="closeGuide()">알겠어요</button>
   </div>
 
   <div class="prog">
@@ -102,11 +174,16 @@
     <span class="prog-bingo zero" id="prog-bingo">빙고 0줄</span>
   </div>
 
-  <div class="grid" id="grid"></div>
+  <div class="grid" id="grid" aria-busy="true">
+    <div class="cell skel" aria-hidden="true"></div><div class="cell skel" aria-hidden="true"></div><div class="cell skel" aria-hidden="true"></div>
+    <div class="cell skel" aria-hidden="true"></div><div class="cell skel" aria-hidden="true"></div><div class="cell skel" aria-hidden="true"></div>
+    <div class="cell skel" aria-hidden="true"></div><div class="cell skel" aria-hidden="true"></div><div class="cell skel" aria-hidden="true"></div>
+  </div>
 
   <div class="notes">
+    <span class="legend" aria-label="칸 색: 하늘 쉬움, 노랑 보통, 보라 어려움"><span><i class="e"></i>쉬움</span><span><i class="n"></i>보통</span><span><i class="h"></i>어려움</span></span>
     <span class="reward" id="reward-info"></span>
-    <span>미션은 눈으로 관찰하는 것만으로 달성돼요. 안거나 깨우지 말고 멀리서 담아 주세요.</span>
+    <span>고양이를 안거나 깨우지 말고 멀리서 담아 주세요.</span>
   </div>
 </div>
 <div class="rcm-roof"></div>
@@ -117,6 +194,8 @@
     <div class="sheet-top">
       <span class="lv-chip" id="sh-lv"></span>
       <div class="sheet-name" id="sh-name"></div>
+      <p class="sheet-desc" id="sh-desc"></p>
+      <p class="care-note" id="sh-care" hidden>쉬고 있는 고양이예요. 깨우거나 만지지 말아 주세요.</p>
     </div>
     <div class="upload-wrap" id="upload-wrap">
       <input type="file" accept="image/*" capture="environment" id="photo-input" onchange="handlePhoto(this)">
@@ -124,12 +203,17 @@
       <div class="upload-lbl">눌러서 사진 찍기</div>
     </div>
     <div class="note-small">
-      AI 판정을 위해 선택한 사진이 분석 서버로 전송됩니다.<br>다른 고객의 얼굴이 나오지 않도록 촬영해 주세요.
+      AI 판정을 위해 선택한 사진이 분석 서버로 전송됩니다.<br>다른 고객의 얼굴이 나오지 않게, 플래시는 끄고 촬영해 주세요.
+      <a id="privacy-link" href="../privacy.html" target="_blank" rel="noopener" hidden><br>개인정보 처리방침</a>
     </div>
     <img id="photo-preview" alt="">
+    <button type="button" class="text-btn" id="repick-btn" onclick="repickPhoto()">다시 고르기</button>
     <button type="button" class="rcm-btn judge-btn" id="judge-btn" onclick="judgePhoto()">AI 집사에게 판정받기</button>
-    <div class="loading" id="loading" role="status">AI 집사가 확인 중…<br>최대 30초 걸릴 수 있어요</div>
+    <div class="loading" id="loading" role="status"></div>
     <div class="result" id="result" role="status"></div>
+    <div class="reason" id="reason"></div>
+    <button type="button" class="rcm-btn retry-photo" id="retry-photo" onclick="repickPhoto()">다른 사진 올리기</button>
+    <button type="button" class="text-btn" id="report-btn" onclick="reportJudge()">판정이 이상해요</button>
     <button type="button" class="rcm-btn save-retry" id="save-retry" onclick="retrySave()">다시 저장</button>
     <div class="reroll" id="reroll-box">
       <button type="button" class="rcm-btn reroll-btn" id="reroll-btn" onclick="rerollCell()">다른 미션 받기</button>
@@ -139,12 +223,17 @@
   </div>
 </div>
 
+<div class="celebrate" id="celebrate" onclick="hideCelebrate()" role="status">
+  <div class="cel-card"><div class="cel-emoji" id="cel-emoji">🎉</div><div class="cel-title" id="cel-title"></div><div class="cel-sub" id="cel-sub"></div></div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, updateDoc, runTransaction, increment }
+import { getFirestore, doc, getDoc, updateDoc, runTransaction, increment,
+         collection, addDoc, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -159,29 +248,36 @@ const app  = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db   = getFirestore(app);
 
+// 가챠권 표시 (단독판은 false: 가챠권은 계정에 계속 쌓이고 화면에만 안 보임)
+const SHOW_GACHA  = false;   // 단독판: 가챠 보류
+// 개인정보 처리방침 페이지 (본사가 올리면 링크가 저절로 보임)
+const PRIVACY_URL = '../privacy.html';
+
 // ── Worker (AI 판정) ─────────────────────────────────────────────
 const WORKER_URL = 'https://super-mouse-c9f8.eom732.workers.dev';
 
 // ── 미션 풀 ─────────────────────────────────────────────────────
 // 풀에서 뺀 번호: 15·20·25·26 + 31·35·40·42·43·45·48·49·52·53·59·60·61·65·71·72·75·76
 //   + 12·16·69 (매장에서 못 하는 미션, 2026-11-25) (판정 서버에는 지난 보드 호환용으로 남아 있음)
+// care:true = 쉬거나 자는 모습 → 사진 창에 "깨우거나 만지지 말아 주세요"
+// emoji 는 유니코드 12 이하만 (옛 폰에서 네모로 깨지지 않게. 검사: tools\check_emoji.js)
 const ALL = [
   {id:1, lv:'easy', emoji:'🍞', name:'식빵 자세',           desc:'고양이가 앞발을 몸 아래에 접고 네모나게 웅크려 앉아 있다'},
   {id:2, lv:'normal', emoji:'🧼', name:'그루밍 중',            desc:'고양이가 자신의 몸을 핥거나 앞발로 얼굴을 닦으며 그루밍하고 있다'},
-  {id:3, lv:'hard', emoji:'😮', name:'하품하는 고양이',       desc:'고양이가 입을 크게 벌리고 하품하고 있다'},
-  {id:4, lv:'easy', emoji:'😴', name:'자고 있는 고양이',      desc:'고양이가 눈을 감고 잠들어 있다'},
+  {id:3, lv:'hard', care:true, emoji:'😮', name:'하품하는 고양이',       desc:'고양이가 입을 크게 벌리고 하품하고 있다'},
+  {id:4, lv:'easy', care:true, emoji:'😴', name:'자고 있는 고양이',      desc:'고양이가 눈을 감고 잠들어 있다'},
   {id:5, lv:'easy', emoji:'🏔️',name:'높은 곳의 고양이',      desc:'고양이가 선반, 캣타워 등 높은 곳에 있다'},
-  {id:6, lv:'normal', emoji:'🐱', name:'배 보이고 누운 고양이', desc:'고양이가 배를 위로 향하게 하여 드러누워 있다'},
+  {id:6, lv:'normal', care:true, emoji:'🐱', name:'배 보이고 누운 고양이', desc:'고양이가 배를 위로 향하게 하여 드러누워 있다'},
   {id:7, lv:'normal', emoji:'🐈', name:'2마리 붙어 있음',       desc:'두 마리의 고양이가 서로 붙어서 앉아 있거나 누워 있다'},
-  {id:8, lv:'normal', emoji:'🐈‍⬛',name:'3마리 이상 한 컷',    desc:'사진 한 장에 고양이가 3마리 이상 보인다'},
+  {id:8, lv:'normal', emoji:'🖼️',name:'3마리 이상 한 컷',    desc:'사진 한 장에 고양이가 3마리 이상 보인다'},
   {id:9, lv:'easy', emoji:'🖤', name:'까만 고양이',           desc:'검은색 털의 고양이가 사진에 있다'},
   {id:10,lv:'easy', emoji:'🤍', name:'흰 고양이',             desc:'흰색 털의 고양이가 사진에 있다'},
   {id:11,lv:'easy', emoji:'🐯', name:'줄무늬 고양이',         desc:'줄무늬(타비) 패턴의 고양이가 사진에 있다'},
   {id:13,lv:'normal', emoji:'📡', name:'꼬리 세운 고양이',      desc:'고양이 꼬리가 위로 곧게 바짝 세워져 있다'},
-  {id:14,lv:'normal', emoji:'🐾', name:'젤리 보이는 고양이',    desc:'고양이의 발바닥(젤리)이 카메라에 보인다'},
+  {id:14,lv:'normal', care:true, emoji:'🐾', name:'젤리 보이는 고양이',    desc:'고양이의 발바닥(젤리)이 카메라에 보인다'},
   {id:17,lv:'easy', emoji:'📸', name:'카메라 정면 고양이',    desc:'고양이가 카메라를 정면으로 바라보고 있다'},
   {id:18,lv:'normal', emoji:'🌀', name:'꼬리 감은 고양이',      desc:'고양이가 꼬리를 몸 주위로 감싸며 앉아 있다'},
-  {id:19,lv:'hard', emoji:'🙆', name:'기지개 켜는 고양이',    desc:'고양이가 앞발을 앞으로 쭉 뻗고 기지개를 켜고 있다'},
+  {id:19,lv:'hard', care:true, emoji:'🙆', name:'기지개 켜는 고양이',    desc:'고양이가 앞발을 앞으로 쭉 뻗고 기지개를 켜고 있다'},
   {id:21,lv:'hard', emoji:'👃', name:'코 맞대는 고양이',      desc:'두 고양이가 서로 코를 맞대고 있다'},
   {id:22,lv:'easy', emoji:'🗼', name:'캣타워 고양이',         desc:'고양이가 캣타워에 올라가 있다'},
   {id:23,lv:'normal', emoji:'🔄', name:'뒤돌아 앉은 고양이',   desc:'고양이가 뒤를 향해 앉아서 등이나 뒷모습이 보인다'},
@@ -207,17 +303,17 @@ const ALL = [
   {id:54,  lv:'easy', emoji:'🌸', name:'분홍 코 고양이', desc:'코가 분홍색인 고양이가 사진에 있다'},
   {id:55,  lv:'easy', emoji:'🧦', name:'흰 양말 고양이', desc:'발끝이 흰색인 고양이가 사진에 있다'},
   {id:56,  lv:'normal', emoji:'🛋️', name:'쿠션 위 고양이', desc:'고양이가 쿠션이나 방석 위에 있다'},
-  {id:57,  lv:'normal', emoji:'🪵', name:'스크래처 고양이', desc:'고양이가 스크래처 위에 있거나 스크래처를 긁고 있다'},
+  {id:57,  lv:'normal', emoji:'🧶', name:'스크래처 고양이', desc:'고양이가 스크래처 위에 있거나 스크래처를 긁고 있다'},
   {id:58,  lv:'normal', emoji:'💺', name:'의자·소파 위 고양이', desc:'고양이가 의자나 소파 위에 있다'},
   {id:62,  lv:'normal', emoji:'🧸', name:'장난감 앞 고양이', desc:'고양이가 장난감 가까이에 있거나 장난감을 바라보고 있다'},
-  {id:63,  lv:'hard', emoji:'🫣', name:'빼꼼 고양이', desc:'고양이가 벽이나 물건 뒤에서 얼굴 일부만 내밀고 있다'},
+  {id:63,  lv:'hard', emoji:'🙈', name:'빼꼼 고양이', desc:'고양이가 벽이나 물건 뒤에서 얼굴 일부만 내밀고 있다'},
   {id:64,  lv:'normal', emoji:'📐', name:'구석 고양이', desc:'고양이가 방이나 가구의 구석에 몸을 붙이고 있다'},
   {id:66,  lv:'normal', emoji:'🧱', name:'벽에 기댄 고양이', desc:'고양이가 벽이나 가구에 몸을 기대고 있다'},
   {id:67,  lv:'hard', emoji:'↔️', name:'마주 본 두 마리', desc:'두 마리의 고양이가 서로 마주 보고 있다'},
-  {id:68,  lv:'hard', emoji:'💤', name:'같이 낮잠', desc:'두 마리 이상의 고양이가 한 사진에서 모두 자고 있다'},
+  {id:68,  lv:'hard', care:true, emoji:'💤', name:'같이 낮잠', desc:'두 마리 이상의 고양이가 한 사진에서 모두 자고 있다'},
   {id:70,  lv:'easy', emoji:'🌈', name:'다른 색 두 마리', desc:'털 색이 서로 다른 고양이 두 마리가 한 사진에 있다'},
   {id:73,  lv:'hard', emoji:'👀', name:'같은 곳 보는 두 마리', desc:'두 마리 이상의 고양이가 같은 방향을 바라보고 있다'},
-  {id:74,  lv:'hard', emoji:'🛏️', name:'세 마리 누워 있음', desc:'고양이 세 마리 이상이 한 사진에서 모두 누워 있다'},
+  {id:74,  lv:'hard', care:true, emoji:'🛏️', name:'세 마리 누워 있음', desc:'고양이 세 마리 이상이 한 사진에서 모두 누워 있다'},
 ];
 
 const BINGO_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -237,8 +333,15 @@ function shuffle(a){
   return r;
 }
 function poolOf(lv){ return ALL.filter(m=>m.lv===lv); }
-// 옛 보드(lv 없음) 호환: id 로 ALL 에서 난이도를 찾는다
-function lvOf(m){ return ALL.find(a=>a.id===m?.id)?.lv || m?.lv || null; }
+// 옛 보드(lv·이모지 없음) 호환: id 로 ALL 에서 찾는다
+function infoOf(m){ return ALL.find(a=>a.id===m?.id) || null; }
+function lvOf(m){ return infoOf(m)?.lv || m?.lv || null; }
+function emojiOf(m){ return infoOf(m)?.emoji || m?.emoji || '🐱'; }
+function descOf(m){ return infoOf(m)?.desc || m?.desc || ''; }
+function careOf(m){ return !!infoOf(m)?.care; }
+
+// 두 칸이 같은 줄(가로·세로·대각선 8줄)에 있는지
+function sameLine(a,b){ return BINGO_LINES.some(l=>l.includes(a)&&l.includes(b)); }
 
 function makeBoard(){
   const hard = shuffle(poolOf('hard')).slice(0,BOARD_MIX.hard);
@@ -246,7 +349,13 @@ function makeBoard(){
     ...shuffle(poolOf('easy')).slice(0,BOARD_MIX.easy),
     ...shuffle(poolOf('normal')).slice(0,BOARD_MIX.normal)
   ]);
-  const hardPos = shuffle([0,1,2,3,5,6,7,8]).slice(0,BOARD_MIX.hard);
+  // 어려움 칸끼리는 같은 줄에 두지 않는다 (한 줄이 너무 어려워지지 않게)
+  const spots = [0,1,2,3,4,5,6,7,8].filter(p=>p!==CENTER);
+  let hardPos;
+  for(let t=0;t<200;t++){
+    hardPos = shuffle(spots).slice(0,BOARD_MIX.hard);
+    if(hardPos.every((p,i)=>hardPos.every((q,j)=>i===j || !sameLine(p,q)))) break;
+  }
   const board = Array(9).fill(null);
   hardPos.forEach((p,k)=>{ board[p]=hard[k]; });
   for(let i=0;i<9;i++) if(!board[i]) board[i]=rest.shift();
@@ -258,6 +367,8 @@ let userRef   = null;
 let missions  = [];
 let state     = [];
 let doneLines = new Set();
+let doneAt    = Array(9).fill(0);   // 칸 완료 시각(ms). 모르면 0
+let stats     = {lines:0, clears:0, days:0, streak:0, lastDay:''};
 let curCell   = -1;
 let curPhoto  = null;
 let rerollsUsed = 0;
@@ -267,41 +378,81 @@ let busy        = false;
 // 창을 열 때마다 1씩 올림. 늦게 도착한 사진 읽기·타이머가 새로 연 창을 건드리지 않게 확인용
 let sheetSeq    = 0;
 let pendingSave = null;   // 판정은 통과했는데 저장에 실패한 칸 {idx, missionId}
+let stage       = 'pick'; // 사진 창 단계
+let successSeq  = -1;     // "미션 달성!" 이 뜬 창 (누르면 바로 닫힘)
+let lastJudge   = null;   // 신고용: 마지막 판정 {missionId, lv, result, reason}
+let pendingCelebrate = null;
 const JUDGE_TIMEOUT = 35000;
 
+// ── 날짜 (서버 시간 기준, 한국 날짜) ────────────────────────────
+// clockSkew = 서버 시각 - 기기 시각. 서버 시간을 못 받으면 null → 기기 날짜를 쓴다
+let clockSkew = null;
 function today(){
-  const d=new Date();
-  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if(clockSkew===null){
+    const d=new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  return new Date(Date.now() + clockSkew + 9*3600e3).toISOString().slice(0,10);
+}
+function dayBefore(s){
+  const d = new Date(s+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()-1);
+  return d.toISOString().slice(0,10);
+}
+function withTimeout(p, ms){
+  return Promise.race([p, new Promise((_,j)=>setTimeout(()=>j(new Error('TIMEOUT')), ms))]);
+}
+// 들어올 때 lastSeen 에 서버 시각을 쓰고 다시 읽어 기기 시계와의 차이를 잰다
+async function syncServerClock(){
+  try{
+    const t0 = Date.now();
+    await withTimeout(updateDoc(userRef, {lastSeen: serverTimestamp()}), 4000);
+    const t1 = Date.now();
+    const snap = await withTimeout(getDoc(userRef), 4000);
+    const ms = snap.data()?.lastSeen?.toMillis?.();
+    if(ms) clockSkew = ms - Math.round((t0+t1)/2);
+  }catch(e){ /* 규칙·네트워크 문제면 기기 날짜로 계속 */ }
 }
 
 // ── 초기화 ──────────────────────────────────────────────────────
+try{ if(!localStorage.getItem('rcm_bingo_intro')) document.getElementById('guide').hidden = false; }catch(e){}
+window.closeGuide = function(){
+  document.getElementById('guide').hidden = true;
+  try{ localStorage.setItem('rcm_bingo_intro','1'); }catch(e){}
+};
+document.getElementById('privacy-link').href = PRIVACY_URL;
+fetch(PRIVACY_URL, {method:'HEAD', cache:'no-store'})
+  .then(r=>{ if(r.ok) document.getElementById('privacy-link').hidden = false; }).catch(()=>{});
+
 onAuthStateChanged(auth, async user => {
   if(!user){ location.href='login.html'; return; }
   userRef = doc(db,'users',user.uid);
+  await syncServerClock();
   await initBingo();
 });
 
 async function initBingo(){
   // 새 보드 미리 생성 (transaction 안에서 랜덤 생성 금지)
   const candidateMissions = makeBoard();
-  let committedMissions, committedState, committedLines, committedNick, committedRerolls;
+  let committedMissions, committedState, committedLines, committedNick, committedRerolls, data0;
   let madeNew = false;
+  const day = today();
 
   try{
     await runTransaction(db, async tx=>{
       const snap = await tx.get(userRef);
       if(!snap.exists()) throw new Error('NO_USER');
       const data = snap.data();
+      data0 = data;
       committedNick = (data.nickname || '').trim();
       madeNew = false;   // transaction 재시도 대비
 
-      if(data.bingoDate === today()){
+      if(data.bingoDate === day){
         // 이미 오늘 보드 있음 — 그대로 사용
         committedMissions = data.bingoMissions || [];
         committedState    = data.bingoState    || Array(9).fill(false);
         committedLines    = data.bingoLines    || [];
         const rr = data.bingoRerolls;
-        committedRerolls  = (rr && rr.date === today()) ? (rr.used||0) : 0;
+        committedRerolls  = (rr && rr.date === day) ? (rr.used||0) : 0;
       } else {
         // 새 보드 생성 — transaction 안에서 저장
         committedMissions = candidateMissions;
@@ -310,7 +461,7 @@ async function initBingo(){
         committedRerolls  = 0;
         madeNew           = true;
         tx.update(userRef, {
-          bingoDate:     today(),
+          bingoDate:     day,
           bingoMissions: committedMissions,
           bingoState:    committedState,
           bingoLines:    committedLines
@@ -320,7 +471,7 @@ async function initBingo(){
 
     // 바꾸기 횟수 0 기록은 보드 저장과 따로 (보안 규칙이 새 필드를 막아도 보드는 살린다)
     if(madeNew){
-      updateDoc(userRef, {bingoRerolls:{date:today(), used:0}}).catch(()=>{});
+      updateDoc(userRef, {bingoRerolls:{date:day, used:0}}).catch(()=>{});
     }
 
     // commit 성공 후 로컬 반영
@@ -328,6 +479,17 @@ async function initBingo(){
     state     = committedState;
     doneLines = new Set(committedLines);
     rerollsUsed = committedRerolls;
+    // 칸 완료 시각 (오늘 것만)
+    doneAt = Array(9).fill(0);
+    const da = data0?.bingoDoneAt || {};
+    for(let k=0;k<9;k++){
+      const e = da['c'+k];
+      if(e && e.d===day && state[k]) doneAt[k] = e.at?.toMillis?.() || 0;
+    }
+    // 누적 기록
+    const s = data0?.bingoStats || {};
+    stats = {lines:s.lines||0, clears:s.clears||0, days:s.days||0, streak:s.streak||0, lastDay:s.lastDay||''};
+    renderStats();
     // 닉네임이 없으면 "손님님의 빙고판" 대신 "오늘의 빙고판"
     document.getElementById('hdr-nick').textContent = committedNick ? committedNick + '님의 빙고판' : '오늘의 빙고판';
     localStorage.setItem('rcm_nickname', committedNick || '손님');   // 다른 페이지용 값은 예전과 같게
@@ -337,35 +499,143 @@ async function initBingo(){
   }
 }
 
-// ── 렌더링 ──────────────────────────────────────────────────────
-const CHECK_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
-function cellHTML(m, done){
-  return `<div class="cell-name">${m.name}</div>${done?'<div class="cell-check" aria-label="완료">'+CHECK_SVG+'</div>':''}`;
+// ── 누적 기록 (줄·완주·연속 일수) ───────────────────────────────
+function renderStats(){
+  const el = document.getElementById('stats');
+  if(!stats.days && !stats.lines){ el.hidden = true; return; }
+  const t = today();
+  const streak = (stats.lastDay===t || stats.lastDay===dayBefore(t)) ? stats.streak : 0;
+  el.textContent = '누적 ' + stats.lines + '줄 · 연속 ' + streak + '일';
+  el.hidden = false;
+}
+// 오늘 첫 판정 때 하루 +1, 어제도 했으면 연속 +1 (보드 저장과 따로, 실패해도 게임은 그대로)
+function bumpDay(){
+  const t = today();
+  if(stats.lastDay===t) return;
+  const streak = stats.lastDay===dayBefore(t) ? (stats.streak||0)+1 : 1;
+  stats = {...stats, days:(stats.days||0)+1, streak, lastDay:t};
+  updateDoc(userRef, {'bingoStats.days': increment(1), 'bingoStats.streak': streak, 'bingoStats.lastDay': t}).catch(()=>{});
+  renderStats();
 }
 
-function render(){
+// ── 이용 기록 (판정·신고마다 1건, 사진·이름은 저장 안 함) ────────
+function addLog(entry){
+  if(!userRef) return;
+  addDoc(collection(userRef, 'bingoLog'), {date: today(), at: serverTimestamp(), ...entry}).catch(()=>{});
+}
+
+// ── 렌더링 ──────────────────────────────────────────────────────
+const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function cellHTML(m, done){
+  return `<div class="cell-emoji" aria-hidden="true">${esc(emojiOf(m))}</div><div class="cell-name">${esc(m.name)}</div>${done?'<div class="cell-check" aria-label="완료">'+CHECK_SVG+'</div>':''}`;
+}
+function inDoneLine(i){ return [...doneLines].some(l=>BINGO_LINES[l]?.includes(i)); }
+
+function render(justIdx=-1){
   const g = document.getElementById('grid');
   g.innerHTML = '';
+  g.removeAttribute('aria-busy');
   missions.forEach((m,i)=>{
     const c = document.createElement('div');
-    c.className = 'cell' + (state[i] ? ' done' : '');
+    c.className = 'cell lv-' + (lvOf(m)||'none') + (state[i] ? ' done' : '') + (inDoneLine(i) ? ' in-line' : '') + (i===justIdx ? ' just-done' : '');
     c.innerHTML = cellHTML(m, state[i]);
-    if(!state[i]){
-      c.tabIndex = 0; c.setAttribute('role','button');
-      c.addEventListener('click', ()=>openModal(i));
-      c.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openModal(i); } });
-    }
+    c.tabIndex = 0; c.setAttribute('role','button');
+    const act = state[i] ? ()=>showDoneInfo(i) : ()=>openModal(i);
+    c.addEventListener('click', act);
+    c.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } });
     g.appendChild(c);
   });
+  drawLines();
   updateProg();
 }
 
+// 완성된 줄 위에 금색 선
+function drawLines(){
+  const g = document.getElementById('grid');
+  g.querySelector('.bingo-lines')?.remove();
+  if(!doneLines.size) return;
+  const cells = g.querySelectorAll('.cell');
+  if(cells.length!==9) return;
+  const ctr = i=>[cells[i].offsetLeft + cells[i].offsetWidth/2, cells[i].offsetTop + cells[i].offsetHeight/2];
+  let path = '';
+  doneLines.forEach(l=>{
+    const line = BINGO_LINES[l]; if(!line) return;
+    const [x1,y1] = ctr(line[0]), [x2,y2] = ctr(line[2]);
+    path += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  });
+  g.insertAdjacentHTML('beforeend',
+    `<svg class="bingo-lines" aria-hidden="true"><g stroke="#F5C34B" stroke-width="10" stroke-linecap="round">${path}</g></svg>`);
+}
+window.addEventListener('resize', drawLines);
+
+function fmtTime(ms){
+  const d = new Date(ms + 9*3600e3);   // 한국 시간
+  const h = d.getUTCHours(), m = String(d.getUTCMinutes()).padStart(2,'0');
+  return (h<12 ? '오전 ' : '오후 ') + ((h%12)||12) + ':' + m;
+}
+// 완료한 칸을 누르면: "○○ 완료 · 오후 3:12"
+function showDoneInfo(i){
+  const m = missions[i]; if(!m) return;
+  showToast(m.name + ' 완료' + (doneAt[i] ? ' · ' + fmtTime(doneAt[i]) : ''));
+}
+
 function updateProg(){
-  document.getElementById('reward-info').hidden = true; // 단독판: 가챠 보류 — 보상 안내 숨김(가챠권은 계정에 계속 쌓임)
+  const ri = document.getElementById('reward-info');
+  ri.hidden = !SHOW_GACHA;
+  if(SHOW_GACHA) ri.textContent = '가챠권  칸 +'+REWARD_CELL+' · 한 줄 +'+REWARD_LINE+' · 완주 +'+REWARD_CLEAR;
   document.getElementById('prog-done').textContent = state.filter(Boolean).length + ' / 9 완료';
   const pb = document.getElementById('prog-bingo');
   pb.textContent = '빙고 ' + doneLines.size + '줄';
   pb.classList.toggle('zero', doneLines.size === 0);   // 0줄은 회색
+}
+
+// ── 줄 완성·완주 축하 (1.5초, 누르면 닫힘) ──────────────────────
+let celTimer = null;
+function celebrate({lines, clear}){
+  if(!lines && !clear) return;
+  document.getElementById('cel-emoji').textContent = clear ? '🏆' : '🎉';
+  document.getElementById('cel-title').textContent = clear ? '빙고 완주!' : '빙고 ' + lines + '줄 완성!';
+  document.getElementById('cel-sub').textContent = SHOW_GACHA
+    ? '가챠권 +' + (lines*REWARD_LINE + (clear?REWARD_CLEAR:0))
+    : '';
+  document.getElementById('celebrate').classList.add('show');
+  clearTimeout(celTimer);
+  celTimer = setTimeout(hideCelebrate, 1500);
+}
+function hideCelebrate(){
+  clearTimeout(celTimer);
+  document.getElementById('celebrate').classList.remove('show');
+}
+window.hideCelebrate = hideCelebrate;
+
+// ── 사진 창 단계별 표시 ─────────────────────────────────────────
+const STAGE_IDS = ['upload-wrap','loading','photo-preview','repick-btn','judge-btn','result','reason','retry-photo','report-btn','save-retry'];
+const STAGE_SHOW = {
+  pick:     ['upload-wrap'],
+  badphoto: ['upload-wrap','result'],
+  prep:     ['upload-wrap','loading'],
+  preview:  ['photo-preview','repick-btn','judge-btn'],
+  judging:  ['photo-preview','loading'],
+  fail:     ['photo-preview','result','reason','retry-photo','report-btn'],
+  error:    ['photo-preview','result','judge-btn','repick-btn'],
+  limit:    ['photo-preview','result'],
+  saving:   ['result'],
+  saved:    ['result','reason'],
+  savefail: ['result','save-retry'],
+};
+function setStage(s){
+  stage = s;
+  STAGE_IDS.forEach(id=>{
+    document.getElementById(id).style.display = STAGE_SHOW[s].includes(id) ? 'block' : 'none';
+  });
+  updateRerollUI();
+}
+function showResult(cls, text, reason=''){
+  const el = document.getElementById('result');
+  el.className = 'result ' + cls;
+  el.textContent = text;
+  document.getElementById('reason').textContent = reason;
 }
 
 // ── 모달 ────────────────────────────────────────────────────────
@@ -373,21 +643,17 @@ function openModal(i){
   if(busy) return;
   curCell=i; curPhoto=null; sheetSeq++;
   fillSheetMission(missions[i]);
-  document.getElementById('upload-wrap').style.display = 'block';
-  document.getElementById('photo-preview').style.display = 'none';
-  document.getElementById('judge-btn').style.display = 'none';
-  document.getElementById('loading').style.display = 'none';
-  document.getElementById('result').style.display = 'none';
-  document.getElementById('save-retry').style.display = 'none';
   document.getElementById('photo-input').value = '';
   pendingSave = null;
-  updateRerollUI();
+  setStage('pick');
   document.getElementById('overlay').classList.add('open');
   document.body.classList.add('lock');   // 창 뒤 화면 스크롤 잠금
 }
 
 function fillSheetMission(m){
   document.getElementById('sh-name').textContent = m.name;
+  document.getElementById('sh-desc').textContent = descOf(m);
+  document.getElementById('sh-care').hidden = !careOf(m);
   const lv = lvOf(m), chip = document.getElementById('sh-lv');
   chip.className   = 'lv-chip' + (lv ? ' '+lv : '');
   chip.textContent = lv ? LV_NAME[lv] : '';
@@ -398,7 +664,7 @@ function updateRerollUI(){
   const box  = document.getElementById('reroll-box');
   const btn  = document.getElementById('reroll-btn');
   const note = document.getElementById('reroll-note');
-  const show = curCell>=0 && !state[curCell] && !curPhoto;
+  const show = curCell>=0 && !state[curCell] && !curPhoto && (stage==='pick' || stage==='badphoto');
   box.style.display = show ? 'flex' : 'none';
   if(!show) return;
   const left = Math.max(0, REROLL_MAX - rerollsUsed);
@@ -417,6 +683,7 @@ window.rerollCell = async function(){
   if(!lv){ showToast('이 칸은 바꿀 수 없어요.'); return; }
   // 후보 순서는 밖에서 미리 섞는다 (transaction 안에서 랜덤 금지)
   const order = shuffle(poolOf(lv));
+  const day = today();
   let newMission, newUsed;
 
   rerolling = true; updateRerollUI();
@@ -425,13 +692,13 @@ window.rerollCell = async function(){
       const snap = await tx.get(userRef);
       if(!snap.exists()) throw new Error('NO_USER');
       const data = snap.data();
-      if(data.bingoDate !== today()) throw new Error('DATE_MISMATCH');
+      if(data.bingoDate !== day) throw new Error('DATE_MISMATCH');
       const currState = data.bingoState || Array(9).fill(false);
       if(currState[idx]) throw new Error('ALREADY_DONE');
       const serverMissions = [...(data.bingoMissions || [])];
       if(serverMissions[idx]?.id !== missions[idx]?.id) throw new Error('BOARD_MISMATCH');
       const rr   = data.bingoRerolls;
-      const used = (rr && rr.date === today()) ? (rr.used||0) : 0;
+      const used = (rr && rr.date === day) ? (rr.used||0) : 0;
       if(used >= REROLL_MAX) throw new Error('NO_REROLL');
 
       const onBoard = new Set(serverMissions.map(m=>m?.id));
@@ -443,15 +710,14 @@ window.rerollCell = async function(){
       serverMissions[idx] = newMission;
       tx.update(userRef, {
         bingoMissions: serverMissions,
-        bingoRerolls:  {date: today(), used: newUsed}
+        bingoRerolls:  {date: day, used: newUsed}
       });
     });
 
     // commit 성공 후 로컬 반영
     missions[idx] = newMission;
     rerollsUsed   = newUsed;
-    const cell = document.querySelectorAll('.cell')[idx];
-    if(cell){ cell.innerHTML = cellHTML(newMission, false); cell.classList.remove('just-done'); void cell.offsetWidth; cell.classList.add('just-done'); }
+    render(idx);
     if(curCell===idx) fillSheetMission(newMission);
     const left = REROLL_MAX - rerollsUsed;
     showToast('미션을 바꿨어요. 남은 바꾸기 '+left+'번');
@@ -483,9 +749,13 @@ function closeModal(){
   document.getElementById('overlay').classList.remove('open');
   document.body.classList.remove('lock');
   curCell=-1; curPhoto=null; pendingSave=null; sheetSeq++;
+  const cel = pendingCelebrate; pendingCelebrate = null;
+  if(cel) celebrate(cel);
 }
 window.closeModal = closeModal;
 window.overlayClick = function(e){
+  // "미션 달성!" 뒤에는 창 어디를 눌러도 바로 닫힘
+  if(successSeq===sheetSeq){ closeModal(); return; }
   if(e.target===document.getElementById('overlay')) closeModal();
 };
 
@@ -495,46 +765,34 @@ function setBusy(on){
   document.getElementById('close-btn').disabled = on;
 }
 
-function showResult(cls, text){
-  const el = document.getElementById('result');
-  el.className = 'result ' + cls;
-  el.textContent = text;
-  el.style.display = 'block';
-}
-
-// 사진 고르기 전 상태로 되돌리기
+// 사진 고르기 전 상태로 되돌리기 ([다시 고르기]·[다른 사진 올리기])
 function resetPhoto(){
-  document.getElementById('upload-wrap').style.display='block';
-  document.getElementById('photo-preview').style.display='none';
-  document.getElementById('judge-btn').style.display='none';
   document.getElementById('photo-input').value='';
   curPhoto=null;
-  updateRerollUI();
+  setStage('pick');
 }
+window.repickPhoto = function(){
+  if(busy) return;
+  resetPhoto();
+};
 
 // ── 사진 업로드 ─────────────────────────────────────────────────
 window.handlePhoto = function(input){
   if(!input.files||!input.files[0]) return;
   const seq = sheetSeq;
   const loading = document.getElementById('loading');
-  document.getElementById('result').style.display = 'none';
   loading.textContent = '사진 준비 중…';
-  loading.style.display = 'block';
+  setStage('prep');
   compressImage(input.files[0]).then(b64=>{
     if(seq!==sheetSeq) return;   // 그 사이 창을 닫았거나 다른 칸을 열었음
-    loading.style.display = 'none';
     curPhoto = b64;
-    const p = document.getElementById('photo-preview');
-    p.src = 'data:image/jpeg;base64,'+b64;
-    p.style.display = 'block';
-    document.getElementById('upload-wrap').style.display = 'none';
-    document.getElementById('judge-btn').style.display = 'block';
-    updateRerollUI();
+    document.getElementById('photo-preview').src = 'data:image/jpeg;base64,'+b64;
+    setStage('preview');
   }).catch(()=>{
     if(seq!==sheetSeq) return;
-    loading.style.display = 'none';
     resetPhoto();
     showResult('ng', '이 사진은 열 수 없어요. 다른 사진으로 시도해 주세요.');
+    setStage('badphoto');
   });
 };
 
@@ -575,69 +833,104 @@ async function fetchWithTimeout(url, opts, ms){
   finally{ clearTimeout(t); }
 }
 
+// 판정 서버에 로그인 확인용 토큰을 같이 보낸다 (못 받으면 토큰 없이)
+async function authHeaders(){
+  const h = {'Content-Type':'application/json'};
+  try{
+    const tok = await withTimeout(auth.currentUser?.getIdToken() ?? Promise.resolve(''), 5000);
+    if(tok) h.Authorization = 'Bearer ' + tok;
+  }catch(e){}
+  return h;
+}
+
 // ── AI 판정 ─────────────────────────────────────────────────────
+const JUDGE_ERR = {
+  TIMEOUT: '연결이 느려요. 다시 시도해 주세요.',
+  LIMIT:   '오늘 판정 횟수를 다 썼어요. 내일 다시 도전해 주세요.',
+  AUTH:    '로그인이 풀렸어요. 새로고침해 주세요.',
+  ERROR:   '연결이 불안정해요. 다시 시도해 주세요.',
+};
 window.judgePhoto = async function(){
   if(busy || !curPhoto || curCell<0) return;
   // 판정 시작 때 칸·미션·사진을 고정한다 (도중에 curCell 이 바뀌어도 이 값만 쓴다)
   const idx = curCell, missionId = missions[idx]?.id, photo = curPhoto, seq = sheetSeq;
   if(missionId==null) return;
+  const lv = lvOf(missions[idx]);
   setBusy(true);
-  document.getElementById('judge-btn').style.display='none';
-  const loading = document.getElementById('loading');
-  loading.innerHTML = 'AI 집사가 확인 중…<br>최대 30초 걸릴 수 있어요';
-  loading.style.display='block';
-  document.getElementById('result').style.display='none';
+  document.getElementById('loading').innerHTML =
+    '<span class="paws" aria-hidden="true"><i></i><i></i><i></i></span>AI 집사가 확인 중…<br>최대 30초 걸릴 수 있어요';
+  setStage('judging');
 
-  let ok;
+  const t0 = Date.now();
+  let data;
   try{
     const res = await fetchWithTimeout(WORKER_URL,{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers: await authHeaders(),
       body:JSON.stringify({missionId, image:photo})
     }, JUDGE_TIMEOUT);
-    if(!res.ok) throw new Error('WORKER_ERROR');
-    const data = await res.json();
-    ok = (data.result||'').trim().toUpperCase() === 'YES';
+    if(res.status===429) throw new Error('LIMIT');
+    if(res.status===401) throw new Error('AUTH');
+    if(!res.ok) throw new Error('ERROR');
+    data = await res.json();
   } catch(err){
+    const code = JUDGE_ERR[err?.message] ? err.message : 'ERROR';
+    addLog({kind:'judge', missionId, lv, result:code, ms:Date.now()-t0, reason:''});
     setBusy(false);
-    loading.style.display='none';
-    showResult('ng', err?.message==='TIMEOUT'
-      ? '연결이 느려요. 다시 시도해 주세요.'
-      : '연결이 불안정해요. 다시 시도해 주세요.');
-    document.getElementById('judge-btn').style.display='block';
+    if(seq!==sheetSeq) return;
+    showResult('ng', JUDGE_ERR[code]);
+    setStage(code==='LIMIT' || code==='AUTH' ? 'limit' : 'error');
     return;
   }
-  loading.style.display='none';
+  const ok     = String(data?.result||'').trim().toUpperCase() === 'YES';
+  const fake   = data?.fake === true;
+  const reason = typeof data?.reason === 'string' ? data.reason.trim().slice(0,40) : '';
+  const result = ok ? 'YES' : (fake ? 'FAKE' : 'NO');
+  lastJudge = {missionId, lv, result, reason};
+  addLog({kind:'judge', missionId, lv, result, ms:Date.now()-t0, reason});
+  bumpDay();
 
   if(ok){
     await saveDone(idx, missionId, seq);
   } else {
     setBusy(false);
-    showResult('ng', '아직 아닌 것 같아요. 다시 도전해 보세요.');
-    setTimeout(()=>{
-      if(seq!==sheetSeq || busy) return;   // 같은 창일 때만 되돌림
-      document.getElementById('result').style.display='none';
-      resetPhoto();
-    }, 1500);
+    if(seq!==sheetSeq) return;
+    // 실패: 사진과 문구를 남겨 두고 [다른 사진 올리기]·[판정이 이상해요]
+    showResult('ng', fake ? '직접 찍은 사진이 아닌 것 같아요.' : '아직 아닌 것 같아요. 다시 도전해 보세요.', reason);
+    const rb = document.getElementById('report-btn');
+    rb.disabled = false; rb.textContent = '판정이 이상해요';
+    setStage('fail');
   }
+};
+
+// 판정 신고: 기록만 남김 (사진은 보내지 않음)
+window.reportJudge = function(){
+  const rb = document.getElementById('report-btn');
+  if(!lastJudge || rb.disabled) return;
+  addLog({kind:'report', reported:true, ...lastJudge});
+  rb.disabled = true; rb.textContent = '알려 주셔서 고마워요';
+  showToast('알려 주셔서 고마워요. 확인해 볼게요.');
 };
 
 // 판정 통과 → 저장 → 성공해야 "미션 달성!"
 async function saveDone(idx, missionId, seq){
   setBusy(true);
   pendingSave = null;
-  document.getElementById('save-retry').style.display='none';
   showResult('wait', '저장하는 중…');
+  setStage('saving');
   const r = await markDone(idx, missionId);
   setBusy(false);
   if(seq!==sheetSeq) return;
-  if(r==='ok'){
-    showResult('ok', '미션 달성!');
-    setTimeout(()=>{ if(seq===sheetSeq) closeModal(); }, 1200);
-  } else if(r==='retry'){
+  if(r.status==='ok'){
+    successSeq = seq;
+    pendingCelebrate = (r.lines || r.clear) ? {lines:r.lines, clear:r.clear} : null;
+    showResult('ok', '미션 달성!', '화면을 누르면 바로 닫혀요');
+    setStage('saved');
+    setTimeout(()=>{ if(seq===sheetSeq) closeModal(); }, 2500);
+  } else if(r.status==='retry'){
     pendingSave = {idx, missionId, seq};
     showResult('ng', '저장에 실패했어요. 다시 저장해 주세요.');
-    document.getElementById('save-retry').style.display='block';
+    setStage('savefail');
   } else {
     // 판이 바뀌었거나 이미 완료됨 → 안내는 markDone 이 했으니 창만 닫는다
     closeModal();
@@ -650,11 +943,12 @@ window.retrySave = function(){
 };
 
 // ── 미션 완료 (Firestore transaction) ──────────────────────────
-// 돌려주는 값: 'ok' 저장됨 / 'retry' 다시 저장해 볼 수 있음 / 'stop' 판이 달라짐(다시 불러옴)
+// 돌려주는 값 status: 'ok' 저장됨 / 'retry' 다시 저장해 볼 수 있음 / 'stop' 판이 달라짐(다시 불러옴)
 async function markDone(idx, missionId){
   let committedState, committedLines, newLineCount, total, isComplete;
-  if(!Number.isInteger(idx) || idx<0 || idx>8) return 'stop';
-  if(missions[idx]?.id !== missionId) return 'stop';
+  if(!Number.isInteger(idx) || idx<0 || idx>8) return {status:'stop'};
+  if(missions[idx]?.id !== missionId) return {status:'stop'};
+  const day = today();
 
   try{
     await runTransaction(db, async tx=>{
@@ -663,7 +957,7 @@ async function markDone(idx, missionId){
       const data = snap.data();
 
       // 오늘 보드 검증
-      if(data.bingoDate !== today()) throw new Error('DATE_MISMATCH');
+      if(data.bingoDate !== day) throw new Error('DATE_MISMATCH');
       const currState = [...(data.bingoState||Array(9).fill(false))];
       // 이미 완료된 칸이면 중복 처리 방지
       if(currState[idx]) throw new Error('ALREADY_DONE');
@@ -705,43 +999,48 @@ async function markDone(idx, missionId){
     // commit 성공 후 로컬 상태 반영
     state     = committedState;
     doneLines = new Set(committedLines);
-    updateRerollUI();
+    doneAt[idx] = Date.now() + (clockSkew||0);
+    render(idx);
 
-    // UI 업데이트
-    const cells = document.querySelectorAll('.cell');
-    cells[idx].className = 'cell done just-done';
-    cells[idx].innerHTML = cellHTML(missions[idx], true);
-    cells[idx].removeAttribute('role'); cells[idx].removeAttribute('tabindex');
+    // 보드 저장과 따로 남기는 것들 (보안 규칙이 막아도 게임은 그대로)
+    updateDoc(userRef, {['bingoDoneAt.c'+idx]: {d: day, at: serverTimestamp()}}).catch(()=>{});
+    if(newLineCount || isComplete){
+      stats = {...stats, lines: stats.lines + newLineCount, clears: stats.clears + (isComplete?1:0)};
+      updateDoc(userRef, {'bingoStats.lines': increment(newLineCount), 'bingoStats.clears': increment(isComplete?1:0)}).catch(()=>{});
+      renderStats();
+    }
 
     // localStorage 캐시 갱신 (gacha 등 다른 페이지 참조용)
     const t = parseInt(localStorage.getItem('rcm_gacha_tickets')||'0');
     localStorage.setItem('rcm_gacha_tickets', t + total);
 
     // 합산 토스트
-    const parts = ['칸 +'+REWARD_CELL];
-    if(newLineCount > 0) parts.push('빙고 +'+(newLineCount*REWARD_LINE));
-    if(isComplete) parts.push('완주 +'+REWARD_CLEAR);
-    showToast(isComplete ? '빙고 완주! 축하해요 🎉' : newLineCount > 0 ? '빙고 '+newLineCount+'줄 완성!' : '미션 완료!');
-
-    updateProg();
-    return 'ok';
+    if(SHOW_GACHA){
+      const parts = ['칸 +'+REWARD_CELL];
+      if(newLineCount > 0) parts.push('빙고 +'+(newLineCount*REWARD_LINE));
+      if(isComplete) parts.push('완주 +'+REWARD_CLEAR);
+      showToast('가챠권 총 '+total+'개 획득  '+parts.join(' · '));
+    } else {
+      showToast(isComplete ? '빙고 완주! 축하해요 🎉' : newLineCount > 0 ? '빙고 '+newLineCount+'줄 완성!' : '미션 완료!');
+    }
+    return {status:'ok', lines:newLineCount, clear:isComplete};
   } catch(e){
     if(e.message==='ALREADY_DONE'){
       // 다른 기기에서 이미 완료 — 최신 상태로 재동기화
       showToast('이미 완료한 칸이에요.');
       await initBingo();
-      return 'stop';
+      return {status:'stop'};
     }
     if(e.message==='DATE_MISMATCH'){
       showToast('날짜가 바뀌었어요. 새로고침해 주세요.');
-      return 'stop';
+      return {status:'stop'};
     }
     if(e.message==='BOARD_MISMATCH'){
       showToast('빙고판이 달라졌어요. 다시 불러올게요.');
       await initBingo();
-      return 'stop';
+      return {status:'stop'};
     }
-    return 'retry';   // 안내는 사진 창 안에 표시 (saveDone)
+    return {status:'retry'};   // 안내는 사진 창 안에 표시 (saveDone)
   }
 }
 
