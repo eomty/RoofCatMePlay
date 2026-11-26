@@ -3,10 +3,14 @@
 <head>
   <meta name="color-scheme" content="light">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
   <title>냥도감 — ROOF CAT ME PLAY</title>
+  <meta name="description" content="루프캣미 매장 고양이를 찾아 찍고 기록하는 냥도감">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="냥도감 — 루프캣미">
+  <meta property="og:description" content="매장 고양이를 찾아 찍고 나만의 도감을 채워보세요">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="rcm-theme.css?v=15">
   <style>
     html{color-scheme:light;}
@@ -16,19 +20,21 @@
     button{font-family:inherit;}
 
     /* 요약 */
-    .sum{padding:22px 20px 6px;display:flex;flex-direction:column;gap:12px;}
+    /* P1-7: 작은 폰에서도 목표가 첫 화면에 보이게 요약을 한 줄로 */
+    .sum{padding:16px 20px 2px;display:flex;flex-direction:column;gap:8px;}
     .sum-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
-    .nick{font-size:14px;color:var(--ink-soft);}
-    .tk{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--ivory);border:1.5px solid var(--gold);font-size:13px;font-weight:800;color:#8A2B16;text-decoration:none;}
-    .meet{font-size:16px;color:var(--ink-soft);display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;}
-    .meet b{font-family:var(--font-display);font-weight:400;font-size:44px;line-height:1;color:var(--roof);}
+    .nick{font-size:14px;color:var(--ink-soft);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .tk{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--ivory);border:1.5px solid var(--gold);font-size:13px;font-weight:800;color:#8A2B16;text-decoration:none;}
+    .meet-row{display:flex;justify-content:space-between;align-items:center;gap:8px;}
+    .meet{font-size:15px;color:var(--ink-soft);display:flex;align-items:baseline;gap:4px;white-space:nowrap;}
+    .meet b{font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1;color:var(--roof);}
+    .meet-row .rcm-pill{flex:none;padding:5px 12px;font-size:13px;}
     .bar{height:10px;border-radius:5px;background:#F1E6D2;overflow:hidden;}
     .bar-fill{height:100%;border-radius:5px;background:var(--roof);transition:width .6s ease;}
-    .ttl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-    .ttl .next{font-size:12.5px;color:var(--ink-soft);}
+    .sum .next{font-size:12.5px;color:var(--ink-soft);}
 
     /* 섹션 제목 */
-    .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:26px 20px 12px;}
+    .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:18px 20px 10px;}
     .sec-head h2{white-space:nowrap;}
     .sec-head .hint{font-size:13px;color:var(--ink-soft);text-align:right;}
 
@@ -41,20 +47,24 @@
     .tgt .nm{font-family:var(--font-display);font-size:32px;line-height:1.1;color:var(--roof);overflow-wrap:anywhere;}
     .tgt .help{font-size:13px;color:var(--ink-soft);line-height:1.55;word-break:keep-all;}
     .chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;}
-    .chips span{font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:rgba(74,63,58,.08);color:#5B4F48;}
+    .chips span{font-size:12px;font-weight:400;padding:3px 10px;border-radius:999px;background:rgba(74,63,58,.08);color:#5B4F48;}
     .acts{display:flex;flex-direction:column;gap:10px;padding:14px 20px 0;}
     .rcm-btn .ic{margin-right:8px;flex:none;}
     .acts .rcm-btn.ghost{height:48px;font-size:15px;}
+    /* P1-13: 넘어가기는 작은 글자 링크 모양 (누르는 높이 44px 유지) */
+    .skip-link{display:block;width:100%;min-height:44px;margin-top:-4px;padding:0 12px;background:none;border:0;font-size:13.5px;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;}
+    .skip-link:focus-visible{outline:3px solid var(--sky);outline-offset:2px;border-radius:8px;}
     .done-banner{margin:0 20px 14px;padding:12px 16px;border-radius:12px;background:#FFF3C4;border:1.5px solid var(--gold);font-size:14px;font-weight:800;color:#6E1A0E;text-align:center;line-height:1.5;word-break:keep-all;}
 
     /* 내 도감 격자 */
-    .dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 20px 36px;}
+    /* P1-9: 4열 */
+    .dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;padding:0 20px 36px;}
     .tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;background:none;border:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;}
     .tile:active{transform:scale(.97);}
     .tile .ph{position:relative;width:100%;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#F0D9C4;border:2px solid var(--roof);display:flex;align-items:center;justify-content:center;}
     .tile .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;}
-    .tile .no{font-size:11px;color:var(--ink-soft);font-weight:700;letter-spacing:.04em;}
-    .tile .tn{font-size:14px;font-weight:800;color:var(--roof-text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .tile .no{font-size:10.5px;color:var(--ink-soft);font-weight:700;letter-spacing:.02em;}
+    .tile .tn{font-size:13px;font-weight:800;color:var(--roof-text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
     .tile.off{cursor:default;}
     .tile.off:active{transform:none;}
     .tile.off .ph{background:#F4EFE8;border:1.5px dashed #CFC4B6;}
@@ -107,7 +117,7 @@
     .facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
     .facts div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:#F4EFE8;}
     .facts small{font-size:12px;color:var(--ink-soft);}
-    .facts b{font-size:15px;color:var(--ink);}
+    .facts b{font-size:15px;color:var(--ink);text-align:center;word-break:keep-all;overflow-wrap:anywhere;}
 
     .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:#4A3F3A;color:#FBF0D9;padding:14px 24px;border-radius:12px;font-size:14px;font-weight:700;z-index:2000;transition:transform .4s,opacity .4s;opacity:0;white-space:nowrap;pointer-events:none;max-width:92vw;overflow:hidden;text-overflow:ellipsis;}
     .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
@@ -123,9 +133,12 @@
       <p class="nick" id="hdr-nick"></p>
       <a class="tk" href="gacha.html" aria-label="가챠권, 냥가챠로 이동">가챠권 <span id="tk-n">0</span>장</a>
     </div>
-    <p class="meet">지금까지 <b id="met-n">0</b>마리 만났어요 <span id="met-all" style="font-size:14px"></span></p>
+    <div class="meet-row">
+      <p class="meet"><b id="met-n">0</b><span id="met-all"></span></p>
+      <span class="rcm-pill" id="ttl-now">지나가는 손님</span>
+    </div>
     <div class="bar"><div class="bar-fill" id="met-bar" style="width:0%"></div></div>
-    <div class="ttl"><span class="rcm-pill" id="ttl-now">지나가는 손님</span><span class="next" id="ttl-next"></span></div>
+    <p class="next" id="ttl-next"></p>
   </section>
 
   <div class="sec-head"><h2 class="rcm-h2" id="tgt-h">이번 목표</h2><span class="hint" id="tgt-hint">이 고양이를 찾아 찍어보세요</span></div>
@@ -133,7 +146,7 @@
   <section class="tgt" id="tgt" aria-live="polite"></section>
   <div class="acts">
     <button type="button" class="rcm-btn" id="btn-shoot"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>찍으러 가기</button>
-    <button type="button" class="rcm-btn ghost" id="btn-skip">이 고양이 넘어가기</button>
+    <button type="button" class="skip-link" id="btn-skip">이 고양이 넘어가기</button>
   </div>
 
   <div class="sec-head"><h2 class="rcm-h2">내 도감</h2><span class="hint">만난 고양이를 눌러보세요</span></div>
@@ -172,6 +185,9 @@ const db   = getFirestore(app);
 const JUDGE_URL = 'https://rcm-dex-judge.eom732.workers.dev';
 // 테스트용 도감 초기화 버튼 표시 (오픈 전에 false로)
 const TEST_RESET = false;
+// P1-10: 내 도감 칸에 작은 썸네일(images/cats/thumb/{slug}.webp) 쓰기.
+// 본사가 썸네일을 올린 뒤 true 로 (없는 파일이면 원본으로 대신함)
+const USE_THUMB = false;
 // 가챠권 보상
 const R = { perCat:1, every:5, everyBonus:3, complete:10, repeat:1, repeatDaily:5 };
 // 칭호 (n = 만난 마리 수, 'ALL' = 전부)
@@ -195,10 +211,17 @@ try{
 }
 // 도감에서 빼는 고양이 (사장님 결정 2026-11-25: 먼지 제외). cats.json 은 공용이라 여기서만 뺀다
 const DEX_EXCLUDE = ['meonji'];
-const ALL_CATS = _catsData.cats.slice().sort((a,b)=>a.name.localeCompare(b.name,'ko'));
-const CATS  = ALL_CATS.filter(c=>!DEX_EXCLUDE.includes(c.slug));   // 격자·진행·완성·칭호 모두 이 명단 기준
+const byName = (a,b)=>a.name.localeCompare(b.name,'ko');
+const ALL_CATS = _catsData.cats.slice().sort(byName);
+// P1-2: cats.json 에 no(고정 번호)가 있으면 그 번호·순서. 없는 고양이는 가나다순으로 뒤 번호
+// (아무도 no 가 없으면 예전처럼 가나다순 1번부터)
+const hasNo = c => Number.isInteger(c.no) && c.no>0;
+const CATS  = ALL_CATS.filter(c=>!DEX_EXCLUDE.includes(c.slug))     // 격자·진행·완성·칭호 모두 이 명단 기준
+  .sort((a,b)=> hasNo(a)&&hasNo(b) ? a.no-b.no : hasNo(a) ? -1 : hasNo(b) ? 1 : byName(a,b));
 const TOTAL = CATS.length;
-const NO    = Object.fromEntries(CATS.map((c,i)=>[c.slug,i+1]));
+const MAX_NO = Math.max(0, ...ALL_CATS.filter(hasNo).map(c=>c.no)); // 도감에서 뺀 고양이 번호와도 안 겹치게
+let _extraNo = MAX_NO;
+const NO    = Object.fromEntries(CATS.map((c,i)=>[c.slug, hasNo(c) ? c.no : (MAX_NO ? ++_extraNo : i+1)]));
 const BY    = Object.fromEntries(CATS.map(c=>[c.slug,c]));
 const BY_ALL = Object.fromEntries(ALL_CATS.map(c=>[c.slug,c])); // "다른 고양이로 보여요" 이름 안내용
 const titleList = TITLES.map(x=>({n:x.n==='ALL'?TOTAL:x.n,t:x.t}));
@@ -216,10 +239,20 @@ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 let toastT;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}
 function imgOf(c){return '<img src="images/cats/'+c.slug+'.webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">';}
+// 내 도감 칸용: 썸네일 → 없으면 원본 → 그것도 없으면 아이콘만
+function thumbOf(c){
+  if(!USE_THUMB) return imgOf(c);
+  return '<img src="images/cats/thumb/'+c.slug+'.webp" data-full="images/cats/'+c.slug+'.webp" alt="" loading="lazy" decoding="async" onerror="if(this.dataset.full){this.loading=\'eager\';this.src=this.dataset.full;this.dataset.full=\'\';}else this.remove()">';
+}
+// P1-12: 직원 자료(cats.json 의 breed·sex·birth·snack·intro)가 있으면 그것을 보여줌
+const FACT_KEYS = [['breed','품종'],['sex','성별'],['birth','생일'],['snack','좋아하는 간식']];
+const staffFacts = c => FACT_KEYS.filter(([k])=>typeof c[k]==='string' && c[k].trim()).map(([k,l])=>[l,c[k].trim()]);
+const hasStaff = c => staffFacts(c).length>0 || (typeof c.intro==='string' && !!c.intro.trim());
 
 // ── 상태 ──
 let uid=null, user={}, dex={}, tickets=0, target=null;
 let busy=false, curB64=null, rejudged=false, curDataUrl='';
+let lastToday=null, lastProof=null; // 판정 서버가 알려준 한국 날짜(P0-9)·맞힘 증명값(P0-2)
 
 const metCount = () => CATS.filter(c=>dex[c.slug]).length;
 function titleFor(n){let t=titleList[0];for(const x of titleList){if(n>=x.n)t=x;}return t;}
@@ -242,8 +275,22 @@ function shuffled(a){
 }
 function saveDeck(){
   lsSet(deckKey(), JSON.stringify(deck));
-  // 계정에도 저장 (실패해도 게임에는 영향 없음 — 기기 저장이 대신함)
-  try{ if(uid) updateDoc(doc(db,'users',uid),{dexDeck:deck}).catch(()=>{}); }catch(e){}
+  saveRemote();
+}
+// 순서표·목표를 계정에도 저장 (P2-8: 다른 기기에서도 같은 목표). 실패해도 기기 저장이 대신함
+// 넘어가기처럼 연달아 바뀔 때 한 번만 쓰게 잠깐 모아서 씀
+let remoteT=null, remoteSaved='';
+function saveRemote(){
+  if(!uid) return;
+  clearTimeout(remoteT);
+  remoteT = setTimeout(()=>{
+    const upd = {dexDeck:deck};
+    if(target) upd.dexTarget = target;
+    const key = JSON.stringify(upd);
+    if(key===remoteSaved) return;   // 계정 값과 같으면 쓰지 않음
+    remoteSaved = key;
+    try{ updateDoc(doc(db,'users',uid),upd).catch(()=>{ remoteSaved=''; }); }catch(e){}
+  }, 300);
 }
 function loadDeck(){
   let d = Array.isArray(user.dexDeck) ? user.dexDeck : null;
@@ -264,13 +311,16 @@ function pickTarget(excludeSlug){
 }
 function loadTarget(){
   loadDeck();
-  const s = lsGet('rcm_dex_target_'+uid);
+  // 계정에 저장된 목표가 먼저, 없으면 이 기기에 저장된 목표
+  const acct = typeof user.dexTarget==='string' ? user.dexTarget : null;
+  const s = (acct && deckOk(acct)) ? acct : lsGet('rcm_dex_target_'+uid);
   const valid = s && deckOk(s);
   if(valid){ deck = deck.filter(x=>x!==s); target = s; saveDeck(); }
   else target = pickTarget();
   lsSet('rcm_dex_target_'+uid, target);
+  saveRemote();
 }
-function setTarget(slug){target=slug;lsSet('rcm_dex_target_'+uid,slug);}
+function setTarget(slug){target=slug;lsSet('rcm_dex_target_'+uid,slug);saveRemote();}
 
 // ── 화면 그리기 ──
 function renderAll(){
@@ -302,8 +352,14 @@ function renderTarget(){
     '<div class="ph">'+ICON_CAT+tImg+'</div>'+
     '<div class="body"><span class="lab">NO.'+String(NO[c.slug]).padStart(2,'0')+' · 찾아주세요</span>'+
     '<div class="nm">'+esc(c.name)+'</div>'+
-    ((c.tags&&c.tags.length)?'<div class="chips">'+c.tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'')+
+    targetChips(c)+
     '<p class="help">오늘 출근하지 않았거나 찾기 어렵다면 넘어가도 돼요.</p></div>';
+}
+// 목표 칩: 직원 자료가 있으면 품종·성별, 없으면 예전 태그
+function targetChips(c){
+  const f = staffFacts(c).filter(([l])=>l==='품종'||l==='성별').map(([,v])=>v);
+  const list = f.length ? f : (Array.isArray(c.tags) ? c.tags : []);
+  return list.length ? '<div class="chips">'+list.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>' : '';
 }
 function renderGrid(){
   const g = $('dgrid'); g.innerHTML='';
@@ -315,7 +371,7 @@ function renderGrid(){
     if(met){
       b.className='tile';
       b.setAttribute('aria-label','No.'+no+' '+c.name+' 정보 보기');
-      b.innerHTML='<div class="ph">'+ICON_CAT+imgOf(c)+'</div><span class="no">NO.'+no+'</span><span class="tn">'+esc(c.name)+'</span>';
+      b.innerHTML='<div class="ph">'+ICON_CAT+thumbOf(c)+'</div><span class="no">NO.'+no+'</span><span class="tn">'+esc(c.name)+'</span>';
       b.addEventListener('click',()=>openInfo(c.slug));
     }else{
       b.className='tile off';
@@ -399,31 +455,40 @@ function jo(n,t){
 // '샤인' → '샤인이', '모아' → '모아' (받침 있으면 이 붙이기)
 function nick(n){ const ch=n.charCodeAt(n.length-1); return (ch>=0xAC00 && ch<=0xD7A3 && (ch-0xAC00)%28!==0) ? n+'이' : n; }
 async function judge(slug, b64, strict){
-  lastOther = null;
+  lastOther = null; lastToday = null; lastProof = null;
   if(!JUDGE_URL){
-    // 임시 판정 (서버 연결 전). ?mock=NOT_MATCH|NO_CAT|FAKE|REJUDGE|ERROR 로 각 화면 확인 가능
+    // 임시 판정 (서버 연결 전). ?mock=NOT_MATCH|NO_CAT|FAKE|REJUDGE|ERROR|LIMIT 로 각 화면 확인 가능
     await new Promise(r=>setTimeout(r,1300));
     const m=(new URLSearchParams(location.search).get('mock')||'MATCH').toUpperCase();
     if(m==='ERROR') throw new Error('MOCK');
+    if(m==='LIMIT') throw new Error('JUDGE_LIMIT');
     if(m==='REJUDGE') return strict?'MATCH':'NOT_MATCH';
     return m;
   }
+  // P0-6: 로그인 토큰을 같이 보냄 (서버가 계정 확인·하루 제한에 씀). 못 얻으면 토큰 없이
+  const headers = {'Content-Type':'application/json'};
+  try{ const tk = auth.currentUser && await auth.currentUser.getIdToken(); if(tk) headers.Authorization = 'Bearer '+tk; }catch(e){}
   const ctrl = new AbortController();
   const tmo = setTimeout(()=>ctrl.abort(), 35000); // 서버는 최대 30초 안에 답한다
   let res;
   try{
     res = await fetch(JUDGE_URL,{
       method:'POST',
-      headers:{'Content-Type':'application/json'},
+      headers,
       body:JSON.stringify({mode:'dex', slug, image:b64, strict:!!strict}),
       signal:ctrl.signal
     });
   } finally { clearTimeout(tmo); }
+  if(res.status===429) throw new Error('JUDGE_LIMIT');
   if(!res.ok) throw new Error('JUDGE_HTTP');
   const data = await res.json();
   const r = String(data.result||'').trim().toUpperCase();
   if(!['MATCH','NOT_MATCH','NO_CAT','FAKE'].includes(r)) throw new Error('JUDGE_BAD');
   if(r==='NOT_MATCH' && data.other && BY_ALL[data.other.slug] && data.other.slug!==slug) lastOther = BY_ALL[data.other.slug];
+  // P0-9: 서버의 한국 날짜, P0-2: 맞힘 증명값 (없으면 예전처럼)
+  if(typeof data.today==='string' && /^\d{4}-\d{2}-\d{2}$/.test(data.today)) lastToday = data.today;
+  if(r==='MATCH' && data.proof && Number.isFinite(data.proof.ts) && typeof data.proof.sig==='string' && data.proof.sig.length<=128)
+    lastProof = {ts:data.proof.ts, sig:data.proof.sig};
   return r;
 }
 
@@ -440,6 +505,14 @@ async function runJudge(strict){
   try{ result = await judge(target, curB64, strict); }
   catch(e){
     busy=false;
+    if(e && e.message==='JUDGE_LIMIT'){
+      // P0-6 3단계: 계정당 하루 판정 횟수를 다 씀
+      openSheet(
+        '<h3 class="pn-title fail">오늘은 여기까지예요</h3><p class="pn-text">오늘 판정할 수 있는 횟수를 모두 썼어요.<br>내일 다시 찾아와 주세요.</p>'+
+        '<div class="acts"><button type="button" class="rcm-btn ghost" id="r-close">닫기</button></div>');
+      act('r-close',closeSheet);
+      return;
+    }
     openSheet(
       '<h3 class="pn-title fail">연결이 불안정해요</h3><p class="pn-text">잠시 후 다시 시도해주세요. 찍은 사진은 그대로 있어요.</p>'+
       '<div class="acts"><button type="button" class="rcm-btn" id="r-retry">다시 판정하기</button><button type="button" class="rcm-btn ghost" id="r-close">닫기</button></div>');
@@ -502,6 +575,9 @@ function showFail(result, wasStrict){
 async function register(slug){
   const ref = doc(db,'users',uid);
   const before = metCount();
+  // P0-9: 날짜는 판정 서버가 알려준 한국 날짜 (없으면 폰 날짜). P0-2: 증명값은 함께 저장
+  const day = lastToday || today();
+  const proof = lastProof ? {ts:lastProof.ts, sig:lastProof.sig} : null;
   let out;
   await runTransaction(db, async tx=>{
     const snap = await tx.get(ref);
@@ -509,7 +585,6 @@ async function register(slug){
     const d = snap.data();
     const map = {...(d.dex||{})};
     const e = map[slug];
-    const day = today();
     let reward=0, parts=[], isNew=!e, daily=null, paidUpd=null;
     if(isNew){
       // 보상은 고양이마다·달성 숫자마다 처음 한 번만 (초기화 후 다시 등록해도 또 받지 않게)
@@ -519,7 +594,7 @@ async function register(slug){
       const paidCats = {...(paid.cats||{})};
       Object.keys(map).forEach(s=>{ paidCats[s]=1; });          // 예전 기록: 이미 도감에 있는 건 받은 것으로
       const best = Math.max(Number(paid.best)||0, before);
-      map[slug] = {first:day, n:1};
+      map[slug] = proof ? {first:day, n:1, ...proof} : {first:day, n:1};
       const n = before+1;
       if(!paidCats[slug]){ reward += R.perCat; parts.push(['새 고양이', R.perCat]); }
       if(n>best){
@@ -529,7 +604,7 @@ async function register(slug){
       paidCats[slug]=1;
       paidUpd = {cats:paidCats, best:Math.max(best,n)};
     }else{
-      map[slug] = {...e, n:(e.n||0)+1};
+      map[slug] = proof ? {...e, n:(e.n||0)+1, ...proof} : {...e, n:(e.n||0)+1};
       const used = (d.dexDaily && d.dexDaily.date===day) ? (d.dexDaily.n||0) : 0;
       if(used<R.repeatDaily){ reward+=R.repeat; parts.push(['사진 확인', R.repeat]); daily={date:day,n:used+1}; }
     }
@@ -581,13 +656,17 @@ function showMatch(o){
 // ── 고양이 정보 ──
 function openInfo(slug){
   const c = BY[slug], e = dex[slug]||{};
+  // P1-12: 직원 자료가 있으면 소개(intro)·사실 칸, 없으면 예전 소개글(desc)·태그
+  const staff = hasStaff(c);
+  const text = staff ? (c.intro||'').trim() : (c.desc||'');
+  const cells = staffFacts(c).concat([['처음 만난 날', fmtDate(e.first)||'-'], ['만난 횟수', (e.n||1)+'번']]);
   openSheet(
     '<div class="info-ph">'+ICON_CAT+imgOf(c)+'</div>'+
     '<p class="info-no">NO.'+String(NO[slug]).padStart(2,'0')+'</p>'+
     '<h3 class="info-nm">'+esc(c.name)+'</h3>'+
-    (c.desc?'<p class="pn-text">'+esc(c.desc)+'</p>':'')+
-    ((c.tags&&c.tags.length)?'<div class="chips">'+c.tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'')+
-    '<div class="facts"><div><small>처음 만난 날</small><b>'+esc(fmtDate(e.first)||'-')+'</b></div><div><small>만난 횟수</small><b>'+(e.n||1)+'번</b></div></div>'+
+    (text?'<p class="pn-text">'+esc(text)+'</p>':'')+
+    ((!staff && Array.isArray(c.tags) && c.tags.length)?'<div class="chips">'+c.tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'')+
+    '<div class="facts">'+cells.map(([l,v])=>'<div><small>'+esc(l)+'</small><b>'+esc(v)+'</b></div>').join('')+'</div>'+
     '<div class="acts"><button type="button" class="rcm-btn ghost" id="i-close">닫기</button></div>');
   act('i-close',closeSheet);
 }
@@ -636,7 +715,7 @@ $('photo-input').addEventListener('change',async e=>{
 
 // ── 시작 ──
 onAuthStateChanged(auth, async u=>{
-  if(!u){ location.href='login.html'; return; }
+  if(!u){ location.href='login.html?next=dex.html'; return; } // P1-16: 로그인 뒤 냥도감으로 (login.html 은 본사)
   uid = u.uid;
   try{
     const snap = await getDoc(doc(db,'users',uid));
@@ -645,6 +724,10 @@ onAuthStateChanged(auth, async u=>{
   if(!user.nickname) user.nickname = lsGet('rcm_nickname')||u.displayName||'';
   dex = user.dex||{};
   tickets = user.tickets||0;
+  if(Array.isArray(user.dexDeck)){
+    const was = {dexDeck:user.dexDeck}; if(typeof user.dexTarget==='string') was.dexTarget = user.dexTarget;
+    remoteSaved = JSON.stringify(was);
+  }
   loadTarget();
   renderAll();
 });
