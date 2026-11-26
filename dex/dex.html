@@ -24,7 +24,6 @@
     .sum{padding:16px 20px 2px;display:flex;flex-direction:column;gap:8px;}
     .sum-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
     .nick{font-size:14px;color:var(--ink-soft);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-    .tk{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--ivory);border:1.5px solid var(--gold);font-size:13px;font-weight:800;color:#8A2B16;text-decoration:none;}
     .meet-row{display:flex;justify-content:space-between;align-items:center;gap:8px;}
     .meet{font-size:15px;color:var(--ink-soft);display:flex;align-items:baseline;gap:4px;white-space:nowrap;}
     .meet b{font-family:var(--font-display);font-weight:400;font-size:30px;line-height:1;color:var(--roof);}
@@ -103,9 +102,6 @@
     @keyframes spin{to{transform:rotate(360deg)}}
     .stampok{position:absolute;right:-14px;bottom:12px;transform:rotate(-12deg);padding:6px 14px 4px;border:3px solid var(--roof);border-radius:10px;font-family:var(--font-display);font-size:22px;color:var(--roof);background:rgba(255,255,255,.88);animation:stampIn .45s cubic-bezier(.2,1.6,.4,1) both .15s;}
     @keyframes stampIn{from{transform:rotate(-12deg) scale(2.4);opacity:0}to{transform:rotate(-12deg) scale(1);opacity:1}}
-    .rw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
-    .rw span{padding:5px 12px;border-radius:999px;background:var(--ivory);border:1.5px solid var(--gold);font-size:13px;font-weight:800;color:#8A2B16;}
-    .rw .tot{background:var(--roof-btn);border-color:var(--roof-btn);color:#fff;}
     .newttl{align-self:center;padding:7px 16px;border-radius:999px;background:#FFF3C4;border:1.5px solid var(--gold);font-size:14px;font-weight:800;color:#6E1A0E;}
     @media (prefers-reduced-motion:reduce){.stampok,.panel{animation:none}.spin{animation-duration:2.4s}}
 
@@ -131,8 +127,6 @@
   <section class="sum">
     <div class="sum-top">
       <p class="nick" id="hdr-nick"></p>
-      <!-- 단독판: 가챠 보류 — 가챠권 표시 숨김(가챠권은 계정에 계속 쌓임) -->
-      <span id="tk-n" hidden>0</span>
     </div>
     <div class="meet-row">
       <p class="meet"><b id="met-n">0</b><span id="met-all"></span></p>
@@ -188,8 +182,6 @@ const TEST_RESET = false;
 // P1-10: 내 도감 칸에 작은 썸네일(images/cats/thumb/{slug}.webp) 쓰기.
 // 본사가 썸네일을 올린 뒤 true 로 (없는 파일이면 원본으로 대신함)
 const USE_THUMB = false;
-// 가챠권 보상
-const R = { perCat:1, every:5, everyBonus:3, complete:10, repeat:1, repeatDaily:5 };
 // 칭호 (n = 만난 마리 수, 'ALL' = 전부)
 const TITLES = [
   {n:0,     t:'지나가는 손님'},
@@ -250,7 +242,7 @@ const staffFacts = c => FACT_KEYS.filter(([k])=>typeof c[k]==='string' && c[k].t
 const hasStaff = c => staffFacts(c).length>0 || (typeof c.intro==='string' && !!c.intro.trim());
 
 // ── 상태 ──
-let uid=null, user={}, dex={}, tickets=0, target=null;
+let uid=null, user={}, dex={}, target=null;
 let busy=false, curB64=null, rejudged=false, curDataUrl='';
 let lastToday=null, lastProof=null; // 판정 서버가 알려준 한국 날짜(P0-9)·맞힘 증명값(P0-2)
 
@@ -326,7 +318,6 @@ function setTarget(slug){target=slug;lsSet('rcm_dex_target_'+uid,slug);saveRemot
 function renderAll(){
   const n = metCount();
   $('hdr-nick').textContent = user.nickname ? user.nickname+'님의 도감' : '내 도감';
-  $('tk-n').textContent = tickets;
   $('met-n').textContent = n;
   $('met-all').textContent = '/ '+TOTAL+'마리';
   $('met-bar').style.width = (n/TOTAL*100).toFixed(1)+'%';
@@ -336,7 +327,7 @@ function renderAll(){
 
   const done = n>=TOTAL;
   $('done-banner').hidden = !done;
-  if(done) $('done-banner').innerHTML = '도감을 완성했어요!<br>계속 찾아서 또 찍어보세요'; // 단독판: 가챠권 문구 숨김
+  if(done) $('done-banner').innerHTML = '도감을 완성했어요!<br>계속 찾아서 또 찍어보세요';
   $('tgt-h').textContent = done ? '오늘의 고양이' : '이번 목표';
   $('tgt-hint').textContent = done ? '찾아서 또 찍어보세요' : '이 고양이를 찾아 찍어보세요';
 
@@ -571,7 +562,7 @@ function showFail(result, wasStrict){
   bindFail();
 }
 
-// ── 등록 + 보상 (한 번에 처리) ──
+// ── 등록 ──
 async function register(slug){
   const ref = doc(db,'users',uid);
   const before = metCount();
@@ -585,44 +576,17 @@ async function register(slug){
     const d = snap.data();
     const map = {...(d.dex||{})};
     const e = map[slug];
-    let reward=0, parts=[], isNew=!e, daily=null, paidUpd=null;
-    if(isNew){
-      // 보상은 고양이마다·달성 숫자마다 처음 한 번만 (초기화 후 다시 등록해도 또 받지 않게)
-      // dexPaid = {cats:{slug:1}, best:보상 받은 최고 마리 수}. 초기화해도 지우지 않는다
-      const before = CATS.filter(c=>map[c.slug]).length;
-      const paid = (d.dexPaid && typeof d.dexPaid==='object') ? d.dexPaid : {};
-      const paidCats = {...(paid.cats||{})};
-      Object.keys(map).forEach(s=>{ paidCats[s]=1; });          // 예전 기록: 이미 도감에 있는 건 받은 것으로
-      const best = Math.max(Number(paid.best)||0, before);
-      map[slug] = proof ? {first:day, n:1, ...proof} : {first:day, n:1};
-      const n = before+1;
-      if(!paidCats[slug]){ reward += R.perCat; parts.push(['새 고양이', R.perCat]); }
-      if(n>best){
-        if(n%R.every===0){ reward+=R.everyBonus; parts.push([n+'마리 달성', R.everyBonus]); }
-        if(n===TOTAL){ reward+=R.complete; parts.push(['도감 완성', R.complete]); }
-      }
-      paidCats[slug]=1;
-      paidUpd = {cats:paidCats, best:Math.max(best,n)};
-    }else{
-      map[slug] = proof ? {...e, n:(e.n||0)+1, ...proof} : {...e, n:(e.n||0)+1};
-      const used = (d.dexDaily && d.dexDaily.date===day) ? (d.dexDaily.n||0) : 0;
-      if(used<R.repeatDaily){ reward+=R.repeat; parts.push(['사진 확인', R.repeat]); daily={date:day,n:used+1}; }
-    }
-    const upd = {dex:map};
-    if(reward>0) upd.tickets = (d.tickets||0)+reward;
-    if(daily) upd.dexDaily = daily;
-    if(paidUpd) upd.dexPaid = paidUpd;
-    tx.update(ref, upd);
-    out = {slug, isNew, reward, parts, map, tickets:(d.tickets||0)+reward, capped:(!isNew && reward===0), usedToday:daily?daily.n:R.repeatDaily};
+    const isNew = !e;
+    if(isNew) map[slug] = proof ? {first:day, n:1, ...proof} : {first:day, n:1};
+    else      map[slug] = proof ? {...e, n:(e.n||0)+1, ...proof} : {...e, n:(e.n||0)+1};
+    tx.update(ref, {dex:map});
+    out = {slug, isNew, map};
   });
-  dex = out.map; tickets = out.tickets;
-  lsSet('rcm_gacha_tickets', String(tickets));
+  dex = out.map;
   out.before = before; out.after = metCount();
   return out;
 }
 
-// 단독판: 가챠 보류 — 보상 알약 숨김(가챠권은 register()에서 계속 쌓임)
-function rewardPills(o){ return ''; }
 function showMatch(o){
   busy=false;
   const c = BY[o.slug];
@@ -635,13 +599,12 @@ function showMatch(o){
     body = '<div class="shot tilt"><img src="'+curDataUrl+'" alt="찍은 사진"><span class="stampok">등록 완료!</span></div>'+
       '<h3 class="pn-title">'+esc(c.name)+' 발견!</h3>'+
       '<p class="pn-text">NO.'+String(NO[c.slug]).padStart(2,'0')+' · 지금까지 <b>'+n+'마리</b> 만났어요</p>'+
-      rewardPills(o)+
       (t1.t!==t0.t?'<div class="newttl">새 칭호: '+esc(t1.t)+'</div>':'')+
       (n>=TOTAL?'<p class="pn-text"><b>도감을 모두 채웠어요! 축하합니다 🎉</b></p>':'');
   }else{
     body = '<div class="shot tilt"><img src="'+curDataUrl+'" alt="찍은 사진"><span class="stampok">확인 완료!</span></div>'+
       '<h3 class="pn-title">'+esc(c.name)+' 맞아요!</h3>'+
-      '<p class="pn-text">지금까지 <b>'+((dex[c.slug]&&dex[c.slug].n)||1)+'번</b> 만났어요</p>';
+      '<p class="pn-text">지금까지 <b>'+((o.map[o.slug]&&o.map[o.slug].n)||1)+'번</b> 만났어요</p>';
   }
   openSheet(body+'<div class="acts">'+nextBtn+'</div>');
   act('m-next',()=>{ closeSheet(); setTarget(pickTarget(o.slug)); renderAll(); window.scrollTo({top:0,behavior:'smooth'}); });
@@ -672,7 +635,7 @@ function doSkip(){
   toast('다른 고양이로 바꿨어요');
 }
 
-// ── 테스트용: 냥도감만 초기화 (가챠권은 유지) ──
+// ── 테스트용: 냥도감만 초기화 ──
 function openReset(){
   openSheet(
     '<h3 class="pn-title">도감을 초기화할까요?</h3>'+
@@ -681,7 +644,7 @@ function openReset(){
   act('x-cancel',closeSheet);
   act('x-go',async()=>{
     try{
-      // dexPaid(보상 받은 기록)·dexDaily(오늘 받은 횟수)는 지우지 않는다 → 초기화로 가챠권 반복 획득 불가
+      // 도감(dex)만 지운다. 계정의 다른 값은 건드리지 않는다
       await updateDoc(doc(db,'users',uid),{dex:deleteField()});
       dex = {}; deck = [];
       setTarget(pickTarget());
@@ -717,7 +680,6 @@ onAuthStateChanged(auth, async u=>{
   }catch(e){ user = {}; toast('정보를 불러오지 못했어요'); }
   if(!user.nickname) user.nickname = lsGet('rcm_nickname')||u.displayName||'';
   dex = user.dex||{};
-  tickets = user.tickets||0;
   if(Array.isArray(user.dexDeck)){
     const was = {dexDeck:user.dexDeck}; if(typeof user.dexTarget==='string') was.dexTarget = user.dexTarget;
     remoteSaved = JSON.stringify(was);
@@ -725,7 +687,7 @@ onAuthStateChanged(auth, async u=>{
   loadTarget();
   renderAll();
 });
-// 뒤로 가기로 돌아왔을 때(페이지 보관 상태) 가챠권·도감을 다시 읽음 (가챠에서 쓴 가챠권 반영)
+// 뒤로 가기로 돌아왔을 때 도감을 다시 읽음
 window.addEventListener('pageshow', async e=>{
   if(!e.persisted || !uid) return;
   try{
@@ -733,7 +695,6 @@ window.addEventListener('pageshow', async e=>{
     if(!snap.exists()) return;
     user = {...user, ...snap.data()};
     dex = user.dex||{};
-    tickets = user.tickets||0;
     if(!target || !deckOk(target)) setTarget(pickTarget(target));
     renderAll();
   }catch(e){}
