@@ -45,23 +45,28 @@
     /* 그리드 */
     .grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 0 0;width:100%;}
     /* 칸 색 = 난이도 (쉬움 하늘 · 보통 노랑 · 어려움 보라) */
-    .cell{--bg:#EEF7FA;--bd:#8EC5D6;--t1:#8EC5D6;--t2:#5B98AD;position:relative;overflow:hidden;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:14px 6px 8px;border-radius:14px;background:var(--bg);border:1.5px solid var(--bd);box-shadow:0 3px 0 var(--bd);cursor:pointer;transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent;}
+    .cell{--bg:#EEF7FA;--bd:#8EC5D6;--t1:#8EC5D6;--t2:#5B98AD;position:relative;overflow:hidden;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:30px 4px 8px;border-radius:14px;background:var(--bg);border:1.5px solid var(--bd);box-shadow:0 3px 0 var(--bd);cursor:pointer;transition:transform .12s,box-shadow .12s;-webkit-tap-highlight-color:transparent;}
     .cell.lv-normal{--bg:#FBF0D9;--bd:#E2C58A;--t1:#EBD3A2;--t2:#BF9F5C;}
     .cell.lv-hard{--bg:#F2EDF9;--bd:#B9A6D9;--t1:#CDBFE6;--t2:#8C74B8;}
     /* 윗부분: 작은 기와 띠 */
     .cell::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background-color:var(--t1);background-image:radial-gradient(circle 8px at 50% 0,var(--t1) 0,var(--t1) 5.4px,var(--t2) 5.9px,var(--t2) 7px,var(--t1) 7.5px);background-size:16px 8px;}
     .cell:active{transform:translateY(3px);box-shadow:0 0 0 var(--bd);}
     .cell:focus-visible{outline:3px solid var(--sky);outline-offset:2px;}
-    .cell-emoji{position:relative;font-size:24px;line-height:1.1;}
-    .cell-name{position:relative;font-size:13px;line-height:1.35;font-weight:700;color:var(--ink);text-align:center;word-break:keep-all;}
+    .cell-num{position:absolute;left:6px;top:12px;font-size:11px;line-height:16px;font-weight:700;color:var(--t2);letter-spacing:.3px;z-index:1;}
+    .cell-box{position:absolute;right:5px;top:12px;width:16px;height:16px;border-radius:5px;border:1.5px solid var(--bd);background:#fff;display:flex;align-items:center;justify-content:center;box-sizing:border-box;z-index:1;}
+    .cell-box svg{stroke:#C9301B;}
+    .cell-name,.cell-l1,.cell-l2{position:relative;max-width:100%;overflow:hidden;white-space:nowrap;text-align:center;}
+    .cell-name{font-size:13px;line-height:1.35;font-weight:700;color:var(--ink);white-space:normal;word-break:keep-all;}
+    .cell-l1{font-size:13px;line-height:1.35;font-weight:700;color:var(--ink);}
+    .cell-l2{font-size:12px;line-height:1.35;font-weight:500;color:var(--ink);opacity:.75;}
     /* 완료: 기와색 + 발바닥 도장 */
     .cell.done{--bg:#D14325;--bd:#B8321D;--t1:#B8321D;--t2:#E4572E;background:linear-gradient(180deg,#E4572E,#C9301B);}
     .cell.done::after{content:"";position:absolute;right:-8px;bottom:-8px;width:64px;height:64px;opacity:.2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' fill='white'%3E%3Cellipse cx='32' cy='42' rx='14' ry='11'/%3E%3Cellipse cx='13' cy='28' rx='6' ry='8' transform='rotate(-18 13 28)'/%3E%3Cellipse cx='25' cy='15' rx='6' ry='8.5' transform='rotate(-6 25 15)'/%3E%3Cellipse cx='39' cy='15' rx='6' ry='8.5' transform='rotate(6 39 15)'/%3E%3Cellipse cx='51' cy='28' rx='6' ry='8' transform='rotate(18 51 28)'/%3E%3C/svg%3E") center/contain no-repeat;}
-    .cell.done .cell-name{color:#fff;text-shadow:0 1px 2px rgba(80,20,10,.35);}
+    .cell.done .cell-name,.cell.done .cell-l1,.cell.done .cell-l2,.cell.done .cell-num{color:#fff;text-shadow:0 1px 2px rgba(80,20,10,.35);}
+    .cell.done .cell-l2{opacity:.9;}
+    .cell.done .cell-box{border-color:#fff;box-shadow:0 1px 3px rgba(80,20,10,.3);}
     /* 완성된 줄의 칸: 금색 테두리 */
     .cell.in-line{border-color:#F5C34B;box-shadow:0 3px 0 #C8901E,0 0 0 2px #F5C34B;}
-    .cell-check{position:absolute;right:4px;bottom:4px;width:20px;height:20px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(80,20,10,.3);z-index:1;}
-    .cell-check svg{stroke:#C9301B;}
     /* 줄 선은 칸 뒤에 깔아 칸 사이 틈으로만 보이게 (이름 글자를 가리지 않음) */
     .grid > .cell{z-index:1;}
     .bingo-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0;}
@@ -262,58 +267,58 @@ const WORKER_URL = 'https://super-mouse-c9f8.eom732.workers.dev';
 // care:true = 쉬거나 자는 모습 → 사진 창에 "깨우거나 만지지 말아 주세요"
 // emoji 는 유니코드 12 이하만 (옛 폰에서 네모로 깨지지 않게. 검사: tools\check_emoji.js)
 const ALL = [
-  {id:1, lv:'easy', emoji:'🍞', name:'식빵 자세',           desc:'고양이가 앞발을 몸 아래에 접고 네모나게 웅크려 앉아 있다'},
-  {id:2, lv:'normal', emoji:'🧼', name:'그루밍 중',            desc:'고양이가 자신의 몸을 핥거나 앞발로 얼굴을 닦으며 그루밍하고 있다'},
-  {id:3, lv:'hard', care:true, emoji:'😮', name:'하품하는 고양이',       desc:'고양이가 입을 크게 벌리고 하품하고 있다'},
-  {id:4, lv:'easy', care:true, emoji:'😴', name:'자고 있는 고양이',      desc:'고양이가 눈을 감고 잠들어 있다'},
-  {id:5, lv:'easy', emoji:'🏔️',name:'높은 곳의 고양이',      desc:'고양이가 선반, 캣타워 등 높은 곳에 있다'},
-  {id:6, lv:'normal', care:true, emoji:'🐱', name:'배 보이고 누운 고양이', desc:'고양이가 배를 위로 향하게 하여 드러누워 있다'},
-  {id:7, lv:'normal', emoji:'🐈', name:'2마리 붙어 있음',       desc:'두 마리의 고양이가 서로 붙어서 앉아 있거나 누워 있다'},
-  {id:8, lv:'normal', emoji:'🖼️',name:'3마리 이상 한 컷',    desc:'사진 한 장에 고양이가 3마리 이상 보인다'},
-  {id:9, lv:'easy', emoji:'🖤', name:'까만 고양이',           desc:'검은색 털의 고양이가 사진에 있다'},
-  {id:10,lv:'easy', emoji:'🤍', name:'흰 고양이',             desc:'흰색 털의 고양이가 사진에 있다'},
-  {id:11,lv:'easy', emoji:'🐯', name:'줄무늬 고양이',         desc:'줄무늬(타비) 패턴의 고양이가 사진에 있다'},
-  {id:13,lv:'normal', emoji:'📡', name:'꼬리 세운 고양이',      desc:'고양이 꼬리가 위로 곧게 바짝 세워져 있다'},
-  {id:14,lv:'normal', care:true, emoji:'🐾', name:'젤리 보이는 고양이',    desc:'고양이의 발바닥(젤리)이 카메라에 보인다'},
-  {id:17,lv:'easy', emoji:'📸', name:'카메라 정면 고양이',    desc:'고양이가 카메라를 정면으로 바라보고 있다'},
-  {id:18,lv:'normal', emoji:'🌀', name:'꼬리 감은 고양이',      desc:'고양이가 꼬리를 몸 주위로 감싸며 앉아 있다'},
-  {id:19,lv:'hard', care:true, emoji:'🙆', name:'기지개 켜는 고양이',    desc:'고양이가 앞발을 앞으로 쭉 뻗고 기지개를 켜고 있다'},
-  {id:21,lv:'hard', emoji:'👃', name:'코 맞대는 고양이',      desc:'두 고양이가 서로 코를 맞대고 있다'},
-  {id:22,lv:'easy', emoji:'🗼', name:'캣타워 고양이',         desc:'고양이가 캣타워에 올라가 있다'},
-  {id:23,lv:'normal', emoji:'🔄', name:'뒤돌아 앉은 고양이',   desc:'고양이가 뒤를 향해 앉아서 등이나 뒷모습이 보인다'},
-  {id:24,lv:'normal', emoji:'😌', name:'눈 가늘게 뜬 고양이',  desc:'고양이가 눈을 반쯤 감고 가늘게 뜨고 있다'},
+  {id:1, lv:'easy', emoji:'🍞', name:'식빵 자세', card:['식빵 굽는 자세','찾아 찍기'],           desc:'고양이가 앞발을 몸 아래에 접고 네모나게 웅크려 앉아 있다'},
+  {id:2, lv:'normal', emoji:'🧼', name:'그루밍 중', card:['그루밍하는 모습','찍기'],            desc:'고양이가 자신의 몸을 핥거나 앞발로 얼굴을 닦으며 그루밍하고 있다'},
+  {id:3, lv:'hard', care:true, emoji:'😮', name:'하품하는 고양이', card:['하품하는 순간','조용히 포착하기'],       desc:'고양이가 입을 크게 벌리고 하품하고 있다'},
+  {id:4, lv:'easy', care:true, emoji:'😴', name:'자고 있는 고양이', card:['잠든 모습','조용히 찍기'],      desc:'고양이가 눈을 감고 잠들어 있다'},
+  {id:5, lv:'easy', emoji:'🏔️',name:'높은 곳의 고양이', card:['높은 곳의 고양이','찾아 찍기'],      desc:'고양이가 선반, 캣타워 등 높은 곳에 있다'},
+  {id:6, lv:'normal', care:true, emoji:'🐱', name:'배 보이고 누운 고양이', card:['발라당 누운 모습','조용히 찍기'], desc:'고양이가 배를 위로 향하게 하여 드러누워 있다'},
+  {id:7, lv:'normal', emoji:'🐈', name:'2마리 붙어 있음', card:['꼭 붙은 두 마리','함께 담기'],       desc:'두 마리의 고양이가 서로 붙어서 앉아 있거나 누워 있다'},
+  {id:8, lv:'normal', emoji:'🖼️',name:'3마리 이상 한 컷', card:['세 마리 이상','한 컷에 담기'],    desc:'사진 한 장에 고양이가 3마리 이상 보인다'},
+  {id:9, lv:'easy', emoji:'🖤', name:'까만 고양이', card:['까만 고양이','찾아 찍기'],           desc:'검은색 털의 고양이가 사진에 있다'},
+  {id:10,lv:'easy', emoji:'🤍', name:'흰 고양이', card:['흰 고양이','찾아 찍기'],             desc:'흰색 털의 고양이가 사진에 있다'},
+  {id:11,lv:'easy', emoji:'🐯', name:'줄무늬 고양이', card:['줄무늬 고양이','찾아 찍기'],         desc:'줄무늬(타비) 패턴의 고양이가 사진에 있다'},
+  {id:13,lv:'normal', emoji:'📡', name:'꼬리 세운 고양이', card:['바짝 세운 꼬리','포착하기'],      desc:'고양이 꼬리가 위로 곧게 바짝 세워져 있다'},
+  {id:14,lv:'normal', care:true, emoji:'🐾', name:'젤리 보이는 고양이', card:['발바닥 젤리','조용히 찍기'],    desc:'고양이의 발바닥(젤리)이 카메라에 보인다'},
+  {id:17,lv:'easy', emoji:'📸', name:'카메라 정면 고양이', card:['카메라 보는 순간','찍기'],    desc:'고양이가 카메라를 정면으로 바라보고 있다'},
+  {id:18,lv:'normal', emoji:'🌀', name:'꼬리 감은 고양이', card:['꼬리 감은 모습','찍기'],      desc:'고양이가 꼬리를 몸 주위로 감싸며 앉아 있다'},
+  {id:19,lv:'hard', care:true, emoji:'🙆', name:'기지개 켜는 고양이', card:['기지개 켜는 순간','조용히 포착하기'],    desc:'고양이가 앞발을 앞으로 쭉 뻗고 기지개를 켜고 있다'},
+  {id:21,lv:'hard', emoji:'👃', name:'코 맞대는 고양이', card:['코 맞댄 두 마리','포착하기'],      desc:'두 고양이가 서로 코를 맞대고 있다'},
+  {id:22,lv:'easy', emoji:'🗼', name:'캣타워 고양이', card:['캣타워 위 고양이','찾아 찍기'],         desc:'고양이가 캣타워에 올라가 있다'},
+  {id:23,lv:'normal', emoji:'🔄', name:'뒤돌아 앉은 고양이', card:['앉은 뒷모습','찍기'],   desc:'고양이가 뒤를 향해 앉아서 등이나 뒷모습이 보인다'},
+  {id:24,lv:'normal', emoji:'😌', name:'눈 가늘게 뜬 고양이', card:['가늘게 뜬 눈','포착하기'],  desc:'고양이가 눈을 반쯤 감고 가늘게 뜨고 있다'},
   // ── 추가 미션 (27~76) ──
-  {id:27,  lv:'normal', emoji:'🪑', name:'꼿꼿이 앉은 고양이', desc:'고양이가 엉덩이를 바닥에 대고 등을 곧게 세운 채 앉아 있다'},
-  {id:28,  lv:'normal', emoji:'🗿', name:'스핑크스 자세', desc:'고양이가 앞발을 앞으로 쭉 내밀고 배를 바닥에 댄 채 엎드려 있다'},
-  {id:29,  lv:'normal', emoji:'🛌', name:'옆으로 누운 고양이', desc:'고양이가 몸의 한쪽 옆면을 바닥에 대고 누워 있다'},
-  {id:30,  lv:'easy', emoji:'🍥', name:'동그랗게 만 고양이', desc:'고양이가 몸을 동그랗게 말고 웅크리고 있다'},
-  {id:32,  lv:'normal', emoji:'🤲', name:'앞발 모은 고양이', desc:'고양이가 두 앞발을 가지런히 모으고 앉아 있다'},
-  {id:33,  lv:'hard', emoji:'🦿', name:'뒷다리 쭉 뻗은 고양이', desc:'고양이가 뒷다리 한쪽 이상을 앞이나 위로 쭉 뻗고 있다'},
-  {id:34,  lv:'normal', emoji:'🚶', name:'걷는 고양이', desc:'고양이가 걷고 있는 모습이며 네 발 중 일부가 바닥에서 떨어져 있다'},
-  {id:36,  lv:'hard', emoji:'😛', name:'메롱 고양이', desc:'고양이가 혀를 입 밖으로 내밀고 있다'},
-  {id:37,  lv:'easy', emoji:'👂', name:'귀 쫑긋 고양이', desc:'고양이의 두 귀가 앞쪽으로 곧게 서 있다'},
-  {id:38,  lv:'easy', emoji:'🔍', name:'얼굴 클로즈업', desc:'고양이 얼굴이 사진의 절반 이상을 차지하도록 가까이서 찍혔다'},
-  {id:39,  lv:'easy', emoji:'👤', name:'옆모습 고양이', desc:'고양이 얼굴의 옆모습(측면)이 보인다'},
-  {id:41,  lv:'normal', emoji:'📏', name:'길게 쭉 누운 고양이', desc:'고양이가 몸을 길게 쭉 펴고 누워 있다'},
-  {id:44,  lv:'hard', emoji:'🦶', name:'뒷발로 긁는 고양이', desc:'고양이가 뒷발로 자기 몸(귀, 목, 옆구리 등)을 긁고 있다'},
-  {id:46,  lv:'easy', emoji:'🧀', name:'치즈 고양이', desc:'주황색 또는 노란 치즈색 털의 고양이가 사진에 있다'},
-  {id:47,  lv:'easy', emoji:'🌫️', name:'회색 고양이', desc:'회색 또는 푸른빛 회색 털의 고양이가 사진에 있다'},
-  {id:50,  lv:'easy', emoji:'🦁', name:'털 긴 고양이', desc:'털이 길고 풍성한 장모종 고양이가 사진에 있다'},
-  {id:51,  lv:'normal', emoji:'🔵', name:'파란 눈 고양이', desc:'눈동자가 파란색인 고양이가 사진에 있다'},
-  {id:54,  lv:'easy', emoji:'🌸', name:'분홍 코 고양이', desc:'코가 분홍색인 고양이가 사진에 있다'},
-  {id:55,  lv:'easy', emoji:'🧦', name:'흰 양말 고양이', desc:'발끝이 흰색인 고양이가 사진에 있다'},
-  {id:56,  lv:'normal', emoji:'🛋️', name:'쿠션 위 고양이', desc:'고양이가 쿠션이나 방석 위에 있다'},
-  {id:57,  lv:'normal', emoji:'🧶', name:'스크래처 고양이', desc:'고양이가 스크래처 위에 있거나 스크래처를 긁고 있다'},
-  {id:58,  lv:'normal', emoji:'💺', name:'의자·소파 위 고양이', desc:'고양이가 의자나 소파 위에 있다'},
-  {id:62,  lv:'normal', emoji:'🧸', name:'장난감 앞 고양이', desc:'고양이가 장난감 가까이에 있거나 장난감을 바라보고 있다'},
-  {id:63,  lv:'hard', emoji:'🙈', name:'빼꼼 고양이', desc:'고양이가 벽이나 물건 뒤에서 얼굴 일부만 내밀고 있다'},
-  {id:64,  lv:'normal', emoji:'📐', name:'구석 고양이', desc:'고양이가 방이나 가구의 구석에 몸을 붙이고 있다'},
-  {id:66,  lv:'normal', emoji:'🧱', name:'벽에 기댄 고양이', desc:'고양이가 벽이나 가구에 몸을 기대고 있다'},
-  {id:67,  lv:'hard', emoji:'↔️', name:'마주 본 두 마리', desc:'두 마리의 고양이가 서로 마주 보고 있다'},
-  {id:68,  lv:'hard', care:true, emoji:'💤', name:'같이 낮잠', desc:'두 마리 이상의 고양이가 한 사진에서 모두 자고 있다'},
-  {id:70,  lv:'easy', emoji:'🌈', name:'다른 색 두 마리', desc:'털 색이 서로 다른 고양이 두 마리가 한 사진에 있다'},
-  {id:73,  lv:'hard', emoji:'👀', name:'같은 곳 보는 두 마리', desc:'두 마리 이상의 고양이가 같은 방향을 바라보고 있다'},
-  {id:74,  lv:'hard', care:true, emoji:'🛏️', name:'세 마리 누워 있음', desc:'고양이 세 마리 이상이 한 사진에서 모두 누워 있다'},
+  {id:27,  lv:'normal', emoji:'🪑', name:'꼿꼿이 앉은 고양이', card:['꼿꼿이 앉은 모습','찍기'], desc:'고양이가 엉덩이를 바닥에 대고 등을 곧게 세운 채 앉아 있다'},
+  {id:28,  lv:'normal', emoji:'🗿', name:'스핑크스 자세', card:['스핑크스 자세','찾아 찍기'], desc:'고양이가 앞발을 앞으로 쭉 내밀고 배를 바닥에 댄 채 엎드려 있다'},
+  {id:29,  lv:'normal', emoji:'🛌', name:'옆으로 누운 고양이', card:['옆으로 누운 모습','찍기'], desc:'고양이가 몸의 한쪽 옆면을 바닥에 대고 누워 있다'},
+  {id:30,  lv:'easy', emoji:'🍥', name:'동그랗게 만 고양이', card:['동그랗게 만 모습','찍기'], desc:'고양이가 몸을 동그랗게 말고 웅크리고 있다'},
+  {id:32,  lv:'normal', emoji:'🤲', name:'앞발 모은 고양이', card:['앞발 모은 모습','찍기'], desc:'고양이가 두 앞발을 가지런히 모으고 앉아 있다'},
+  {id:33,  lv:'hard', emoji:'🦿', name:'뒷다리 쭉 뻗은 고양이', card:['쭉 뻗은 뒷다리','포착하기'], desc:'고양이가 뒷다리 한쪽 이상을 앞이나 위로 쭉 뻗고 있다'},
+  {id:34,  lv:'normal', emoji:'🚶', name:'걷는 고양이', card:['걸어가는 순간','포착하기'], desc:'고양이가 걷고 있는 모습이며 네 발 중 일부가 바닥에서 떨어져 있다'},
+  {id:36,  lv:'hard', emoji:'😛', name:'메롱 고양이', card:['메롱 하는 순간','포착하기'], desc:'고양이가 혀를 입 밖으로 내밀고 있다'},
+  {id:37,  lv:'easy', emoji:'👂', name:'귀 쫑긋 고양이', card:['쫑긋 선 두 귀','찍기'], desc:'고양이의 두 귀가 앞쪽으로 곧게 서 있다'},
+  {id:38,  lv:'easy', emoji:'🔍', name:'얼굴 클로즈업', card:['고양이 얼굴','크게 담기'], desc:'고양이 얼굴이 사진의 절반 이상을 차지하도록 가까이서 찍혔다'},
+  {id:39,  lv:'easy', emoji:'👤', name:'옆모습 고양이', card:['얼굴 옆모습','찍기'], desc:'고양이 얼굴의 옆모습(측면)이 보인다'},
+  {id:41,  lv:'normal', emoji:'📏', name:'길게 쭉 누운 고양이', card:['길게 쭉 누운 몸','찍기'], desc:'고양이가 몸을 길게 쭉 펴고 누워 있다'},
+  {id:44,  lv:'hard', emoji:'🦶', name:'뒷발로 긁는 고양이', card:['뒷발로 긁는 순간','포착하기'], desc:'고양이가 뒷발로 자기 몸(귀, 목, 옆구리 등)을 긁고 있다'},
+  {id:46,  lv:'easy', emoji:'🧀', name:'치즈 고양이', card:['치즈 고양이','찾아 찍기'], desc:'주황색 또는 노란 치즈색 털의 고양이가 사진에 있다'},
+  {id:47,  lv:'easy', emoji:'🌫️', name:'회색 고양이', card:['회색 고양이','찾아 찍기'], desc:'회색 또는 푸른빛 회색 털의 고양이가 사진에 있다'},
+  {id:50,  lv:'easy', emoji:'🦁', name:'털 긴 고양이', card:['털 긴 고양이','찾아 찍기'], desc:'털이 길고 풍성한 장모종 고양이가 사진에 있다'},
+  {id:51,  lv:'normal', emoji:'🔵', name:'파란 눈 고양이', card:['파란 눈 고양이','찾아 찍기'], desc:'눈동자가 파란색인 고양이가 사진에 있다'},
+  {id:54,  lv:'easy', emoji:'🌸', name:'분홍 코 고양이', card:['분홍 코 고양이','찾아 찍기'], desc:'코가 분홍색인 고양이가 사진에 있다'},
+  {id:55,  lv:'easy', emoji:'🧦', name:'흰 양말 고양이', card:['흰 양말 신은 발','찾아 찍기'], desc:'발끝이 흰색인 고양이가 사진에 있다'},
+  {id:56,  lv:'normal', emoji:'🛋️', name:'쿠션 위 고양이', card:['쿠션 위 고양이','찾아 찍기'], desc:'고양이가 쿠션이나 방석 위에 있다'},
+  {id:57,  lv:'normal', emoji:'🧶', name:'스크래처 고양이', card:['스크래처 고양이','찾아 찍기'], desc:'고양이가 스크래처 위에 있거나 스크래처를 긁고 있다'},
+  {id:58,  lv:'normal', emoji:'💺', name:'의자·소파 위 고양이', card:['의자·소파 위','고양이 찾아 찍기'], desc:'고양이가 의자나 소파 위에 있다'},
+  {id:62,  lv:'normal', emoji:'🧸', name:'장난감 앞 고양이', card:['장난감 앞 고양이','찾아 찍기'], desc:'고양이가 장난감 가까이에 있거나 장난감을 바라보고 있다'},
+  {id:63,  lv:'hard', emoji:'🙈', name:'빼꼼 고양이', card:['빼꼼 내민 얼굴','포착하기'], desc:'고양이가 벽이나 물건 뒤에서 얼굴 일부만 내밀고 있다'},
+  {id:64,  lv:'normal', emoji:'📐', name:'구석 고양이', card:['구석의 고양이','찾아 찍기'], desc:'고양이가 방이나 가구의 구석에 몸을 붙이고 있다'},
+  {id:66,  lv:'normal', emoji:'🧱', name:'벽에 기댄 고양이', card:['벽에 기댄 모습','찍기'], desc:'고양이가 벽이나 가구에 몸을 기대고 있다'},
+  {id:67,  lv:'hard', emoji:'↔️', name:'마주 본 두 마리', card:['마주 본 두 마리','포착하기'], desc:'두 마리의 고양이가 서로 마주 보고 있다'},
+  {id:68,  lv:'hard', care:true, emoji:'💤', name:'같이 낮잠', card:['같이 잠든 두 마리','조용히 찍기'], desc:'두 마리 이상의 고양이가 한 사진에서 모두 자고 있다'},
+  {id:70,  lv:'easy', emoji:'🌈', name:'다른 색 두 마리', card:['다른 색 두 마리','한 컷에 담기'], desc:'털 색이 서로 다른 고양이 두 마리가 한 사진에 있다'},
+  {id:73,  lv:'hard', emoji:'👀', name:'같은 곳 보는 두 마리', card:['한곳 보는 두 마리','포착하기'], desc:'두 마리 이상의 고양이가 같은 방향을 바라보고 있다'},
+  {id:74,  lv:'hard', care:true, emoji:'🛏️', name:'세 마리 누워 있음', card:['함께 누운 세 마리','조용히 찍기'], desc:'고양이 세 마리 이상이 한 사진에서 모두 누워 있다'},
 ];
 
 const BINGO_LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
@@ -338,6 +343,7 @@ function infoOf(m){ return ALL.find(a=>a.id===m?.id) || null; }
 function lvOf(m){ return infoOf(m)?.lv || m?.lv || null; }
 function emojiOf(m){ return infoOf(m)?.emoji || m?.emoji || '🐱'; }
 function descOf(m){ return infoOf(m)?.desc || m?.desc || ''; }
+function cardOf(m){ return infoOf(m)?.card || null; }
 function careOf(m){ return !!infoOf(m)?.care; }
 
 // 두 칸이 같은 줄(가로·세로·대각선 8줄)에 있는지
@@ -527,9 +533,27 @@ function addLog(entry){
 // ── 렌더링 ──────────────────────────────────────────────────────
 const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function cellHTML(m, done){
-  return `<div class="cell-emoji" aria-hidden="true">${esc(emojiOf(m))}</div><div class="cell-name">${esc(m.name)}</div>${done?'<div class="cell-check" aria-label="완료">'+CHECK_SVG+'</div>':''}`;
+function cellHTML(m, done, i){
+  const cd = cardOf(m);
+  const txt = cd ? `<div class="cell-l1">${esc(cd[0])}</div><div class="cell-l2">${esc(cd[1])}</div>` : `<div class="cell-name">${esc(m.name)}</div>`;
+  return `<div class="cell-num" aria-hidden="true">${String(i+1).padStart(2,'0')}</div>${txt}<div class="cell-box" role="img" aria-label="${done?'완료':'미완료'}">${done?CHECK_SVG:''}</div>`;
 }
+// 칸 글자가 넘치면 0.5px씩 줄임 (최소 10.5px)
+function fitCells(){
+  document.querySelectorAll('#grid .cell-l1, #grid .cell-l2').forEach(el=>{
+    el.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth > el.clientWidth && fs > 10.5){ fs -= 0.5; el.style.fontSize = fs + 'px'; }
+  });
+  // 윗줄(대상)이 줄었으면 아랫줄(행동)이 더 커 보이지 않게 맞춤
+  document.querySelectorAll('#grid .cell-l1').forEach(a=>{
+    const b = a.nextElementSibling; if(!b || !b.classList.contains('cell-l2')) return;
+    const fa = parseFloat(getComputedStyle(a).fontSize), fb = parseFloat(getComputedStyle(b).fontSize);
+    if(fb > fa - 0.5) b.style.fontSize = Math.max(10, fa - 0.5) + 'px';
+  });
+}
+window.addEventListener('resize', fitCells);
+document.fonts?.ready?.then(fitCells);   // 웹 글꼴이 늦게 뜨면 폭이 달라지므로 한 번 더
 function inDoneLine(i){ return [...doneLines].some(l=>BINGO_LINES[l]?.includes(i)); }
 
 function render(justIdx=-1){
@@ -539,13 +563,14 @@ function render(justIdx=-1){
   missions.forEach((m,i)=>{
     const c = document.createElement('div');
     c.className = 'cell lv-' + (lvOf(m)||'none') + (state[i] ? ' done' : '') + (inDoneLine(i) ? ' in-line' : '') + (i===justIdx ? ' just-done' : '');
-    c.innerHTML = cellHTML(m, state[i]);
+    c.innerHTML = cellHTML(m, state[i], i);
     c.tabIndex = 0; c.setAttribute('role','button');
     const act = state[i] ? ()=>showDoneInfo(i) : ()=>openModal(i);
     c.addEventListener('click', act);
     c.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } });
     g.appendChild(c);
   });
+  fitCells();
   drawLines();
   updateProg();
 }
