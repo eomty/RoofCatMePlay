@@ -183,6 +183,11 @@
     /* 토스트 (숨길 때 화면에 걸치지 않게 투명 처리) */
     .toast{position:fixed;bottom:calc(30px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(100px);background:#4A3F3A;color:#FBF0D9;padding:14px 22px;border-radius:12px;font-size:14px;font-weight:700;z-index:2000;transition:transform .4s,opacity .4s,visibility .4s;opacity:0;visibility:hidden;width:max-content;max-width:92vw;text-align:center;word-break:keep-all;pointer-events:none;}
     .toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible;}
+    #dev-tools{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:white}
+    #dev-tools summary{cursor:pointer;font-weight:700}
+    #dev-tools p{margin:8px 0;font-size:13px}
+    #dev-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    #dev-actions button,#dev-cell{padding:8px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
   </style>
 </head>
 <body>
@@ -206,6 +211,18 @@
     <button type="button" class="rcm-btn guide-btn" onclick="closeGuide()">알겠어요</button>
   </div>
 
+  <details id="dev-tools" hidden>
+    <summary>개발자 디버깅</summary>
+    <p>테스트판에서만 적용돼요. 패널을 닫으면 원래 판으로 돌아가요.</p>
+    <label>테스트할 칸 <select id="dev-cell"></select></label>
+    <div id="dev-actions">
+      <button type="button" data-test="cell">선택한 칸 완료</button>
+      <button type="button" data-test="line">한 줄 완성</button>
+      <button type="button" data-test="clear">올빙고</button>
+      <button type="button" data-test="reset">테스트판 리셋</button>
+      <button type="button" data-test="popup">완주 리뷰 팝업 보기</button>
+    </div>
+  </details>
   <div class="prog">
     <span id="prog-done">0 / 9 완료</span>
     <span class="prog-bingo zero" id="prog-bingo">빙고 0줄</span>
@@ -469,11 +486,53 @@ document.getElementById('privacy-link').href = PRIVACY_URL;
 fetch(PRIVACY_URL, {method:'HEAD', cache:'no-store'})
   .then(r=>{ if(r.ok) document.getElementById('privacy-link').hidden = false; }).catch(()=>{});
 
+const devPanel = document.getElementById('dev-tools');
+const devCell = document.getElementById('dev-cell');
+let originalBoard = null;
+function canTest(user){
+  return user?.emailVerified === true && user.email?.toLowerCase() === 'eom732@gmail.com';
+}
+function exitTest(){
+  if(!originalBoard) return;
+  ({state, doneLines, doneAt} = originalBoard);
+  originalBoard = null;
+  hideCelebrate();
+  render();
+}
+devPanel.addEventListener('toggle', ()=>{
+  if(!devPanel.open){ exitTest(); return; }
+  if(!canTest(auth.currentUser) || missions.length !== 9){ devPanel.open = false; return; }
+  if(originalBoard) return;
+  originalBoard = {state, doneLines, doneAt};
+  state = [...state]; doneLines = new Set(doneLines); doneAt = [...doneAt];
+  devCell.replaceChildren(...missions.map((m,i)=>new Option((i+1)+'번 · '+m.name, i)));
+  render();
+});
+document.getElementById('dev-actions').addEventListener('click', e=>{
+  const action = e.target.closest('button')?.dataset.test;
+  if(!action || !originalBoard || !canTest(auth.currentUser)) return;
+  if(action === 'popup'){ celebrate({clear:true}); return; }
+  if(action === 'reset'){ state.fill(false); doneAt.fill(0); doneLines.clear(); render(); return; }
+  const cell = Number(devCell.value);
+  const targets = action === 'clear' ? state.map((_,i)=>i)
+    : action === 'line' ? BINGO_LINES.find(line=>line.some(i=>!state[i])) || [] : [cell];
+  const changed = targets.filter(i=>!state[i]);
+  if(!changed.length){ showToast('이미 완료됐어요.'); return; }
+  const previousLines = doneLines.size;
+  for(const i of changed){ state[i] = true; doneAt[i] = Date.now() + (clockSkew || 0); }
+  BINGO_LINES.forEach((line,i)=>{ if(line.every(k=>state[k])) doneLines.add(i); });
+  render(changed.length === 1 ? changed[0] : -1);
+  celebrate({lines:doneLines.size-previousLines, clear:state.every(Boolean)});
+});
 onAuthStateChanged(auth, async user => {
+  devPanel.hidden = true;
+  devPanel.open = false;
+  exitTest();
   if(!user){ location.href='login.html'; return; }
   userRef = doc(db,'users',user.uid);
   await syncServerClock();
   await initBingo();
+  devPanel.hidden = !(auth.currentUser?.uid === user.uid && canTest(user) && missions.length === 9);
 });
 
 async function initBingo(){
@@ -605,7 +664,7 @@ function render(justIdx=-1){
     c.className = 'cell lv-' + (lvOf(m)||'none') + (state[i] ? ' done' : '') + (inDoneLine(i) ? ' in-line' : '') + (i===justIdx ? ' just-done' : '');
     c.innerHTML = cellHTML(m, state[i], i);
     c.tabIndex = 0; c.setAttribute('role','button');
-    const act = state[i] ? ()=>showDoneInfo(i) : ()=>openModal(i);
+    const act = originalBoard ? ()=>{ devCell.value = String(i); devCell.focus(); } : state[i] ? ()=>showDoneInfo(i) : ()=>openModal(i);
     c.addEventListener('click', act);
     c.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } });
     g.appendChild(c);
