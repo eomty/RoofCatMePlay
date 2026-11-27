@@ -289,7 +289,7 @@
 
 <div id="rv-modal" onclick="if(event.target===this)closeNaverGuide()">
   <div class="rv-box" role="dialog" aria-modal="true" aria-labelledby="rv-m-title">
-    <div class="rv-warn" aria-hidden="true"><img src="art/receipt.webp?v=2" alt=""></div>
+    <div class="rv-warn" aria-hidden="true"><img src="art/receipt.webp?v=7" alt=""></div>
     <h3 id="rv-m-title">네이버 리뷰는 영수증이 필수예요!</h3>
     <p>직원에게 영수증을 받아 주세요.<br>영수증 인증 후 리뷰를 작성해 주세요.</p>
 
@@ -648,7 +648,7 @@ const artDirectory = 'art/';
 const illustratedMissions = new Set(ALL.map(m=>m.id));
 function missionArt(m){
   if ([8,74].includes(Number(m.id))) return artDirectory + Number(m.id) + '-v4.webp';
-  return artDirectory + (illustratedMissions.has(Number(m.id)) ? Number(m.id) : 'cat') + '.webp?v=2';
+  return artDirectory + (illustratedMissions.has(Number(m.id)) ? Number(m.id) : 'cat') + '.webp?v=7';
 }
 function cellHTML(m, done, i){
   const cd = cardOf(m);
