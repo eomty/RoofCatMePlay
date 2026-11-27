@@ -189,10 +189,11 @@
     #dev-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     #dev-actions button,#dev-cell{padding:8px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
   </style>
+<link rel="stylesheet" href="watercolor.css">
 </head>
 <body>
 
-<div class="rcm-hero"><h1 class="rcm-hero-title">냥빙고</h1><img class="rcm-hero-cast box" src="../images/box.png" alt="" width="360" height="473"></div>
+<h1 class="bingo-brand"><img src="art/header.webp" alt="루프캣미 홍대점 냥빙고 · 고양이의 일상을 찾아 한 컷!"></h1>
 
 <div class="page">
   <div class="intro">
@@ -225,6 +226,7 @@
   </details>
   <div class="prog">
     <span id="prog-done">0 / 9 완료</span>
+    <progress id="board-progress" max="9" value="0" aria-label="완료한 칸"></progress>
     <span class="prog-bingo zero" id="prog-bingo">빙고 0줄</span>
   </div>
 
@@ -250,12 +252,13 @@
       <span class="lv-chip" id="sh-lv"></span>
       <div class="sheet-name" id="sh-name"></div>
       <p class="sheet-desc" id="sh-desc"></p>
+      <img class="mission-art" id="mission-art" alt="">
       <p class="care-note" id="sh-care" hidden>쉬고 있는 고양이예요. 깨우거나 만지지 말아 주세요.</p>
     </div>
     <div class="upload-wrap" id="upload-wrap">
       <input type="file" accept="image/*" capture="environment" id="photo-input" onchange="handlePhoto(this)">
       <span class="upload-ico"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C9301B" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
-      <div class="upload-lbl">눌러서 사진 찍기</div>
+      <div class="upload-lbl">사진 선택하기</div>
     </div>
     <div class="note-small">
       AI 판정을 위해 선택한 사진이 분석 서버로 전송됩니다.<br>다른 고객의 얼굴이 나오지 않게, 플래시는 끄고 촬영해 주세요.
@@ -284,11 +287,10 @@
 
 <div id="rv-modal" onclick="if(event.target===this)closeNaverGuide()">
   <div class="rv-box" role="dialog" aria-modal="true" aria-labelledby="rv-m-title">
-    <div class="rv-warn" aria-hidden="true">🧾</div>
-    <h3 id="rv-m-title">네이버는 영수증이 필요해요!</h3>
-    <p>네이버 리뷰는 <b>영수증 인증 리뷰</b>로 작성해야 해요.</p>
-    <p>직원에게 영수증을 받아 주세요.</p>
-    <p class="rv-small">영수증 인증 없이 쓰면 리뷰가 사라질 수 있어요.</p>
+    <div class="rv-warn" aria-hidden="true"><img src="art/receipt.webp" alt=""></div>
+    <h3 id="rv-m-title">네이버 리뷰는 영수증이 필수예요!</h3>
+    <p>직원에게 영수증을 받아 주세요.<br>영수증 인증 후 리뷰를 작성해 주세요.</p>
+
     <a class="rv-go" id="rv-go" href="https://m.place.naver.com/place/1161716705/review/visitor" target="_blank" rel="noopener" onclick="closeNaverGuide()">네이버 리뷰 쓰러 가기</a>
     <button type="button" class="rcm-btn ghost rv-cancel" id="rv-cancel" onclick="closeNaverGuide()">닫기</button>
   </div>
@@ -632,10 +634,15 @@ function addLog(entry){
 // ── 렌더링 ──────────────────────────────────────────────────────
 const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const artDirectory = 'art/';
+const illustratedMissions = new Set(ALL.map(m=>m.id));
+function missionArt(m){
+  return artDirectory + (illustratedMissions.has(Number(m.id)) ? Number(m.id) : 'cat') + '.webp';
+}
 function cellHTML(m, done, i){
   const cd = cardOf(m);
   const txt = cd ? `<div class="cell-l1">${esc(cd[0])}</div><div class="cell-l2">${esc(cd[1])}</div>` : `<div class="cell-name">${esc(m.name)}</div>`;
-  return `<div class="cell-num" aria-hidden="true">${String(i+1).padStart(2,'0')}</div>${txt}<div class="cell-box" role="img" aria-label="${done?'완료':'미완료'}">${done?CHECK_SVG:''}</div>`;
+  return `<div class="cell-num" aria-hidden="true">${String(i+1).padStart(2,'0')}</div>${txt}<img class="cell-art" alt="" src="${missionArt(m)}"><div class="cell-box" role="img" aria-label="${done?'완료':'미완료'}">${done?CHECK_SVG:''}</div>`;
 }
 // 칸 글자가 넘치면 0.5px씩 줄임 (최소 10.5px)
 function fitCells(){
@@ -689,7 +696,7 @@ function drawLines(){
     path += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   });
   g.insertAdjacentHTML('beforeend',
-    `<svg class="bingo-lines" aria-hidden="true"><g stroke="#F5C34B" stroke-width="10" stroke-linecap="round">${path}</g></svg>`);
+    `<svg class="bingo-lines" aria-hidden="true"><g stroke="#87a76a" stroke-width="4" stroke-linecap="round">${path}</g></svg>`);
 }
 window.addEventListener('resize', drawLines);
 
@@ -705,6 +712,7 @@ function showDoneInfo(i){
 }
 
 function updateProg(){
+  document.getElementById("board-progress").value = state.filter(Boolean).length;
   document.getElementById('prog-done').textContent = state.filter(Boolean).length + ' / 9 완료';
   const pb = document.getElementById('prog-bingo');
   pb.textContent = '빙고 ' + doneLines.size + '줄';
@@ -719,7 +727,7 @@ const GOOGLE_LOGO_SVG = '<svg width="26" height="26" viewBox="0 0 18 18" aria-hi
 function reviewCardHTML(title){
   return `<div class="review-card">
     <div class="rv-title">${esc(title)}</div>
-    <div class="rv-sub">리뷰를 작성해 주시면 귀여운 고양이 포토카드를 드려요!</div>
+    <div class="reward-art" aria-hidden="true"><img src="art/17.webp" alt=""><img src="art/4.webp" alt=""></div><div class="rv-sub">리뷰를 작성해 주시면 귀여운 고양이 포토카드를 드려요!</div>
     <div class="rv-btns">
       <a class="rv-google" href="${REVIEW_GOOGLE_URL}" target="_blank" rel="noopener">${GOOGLE_LOGO_SVG}구글 리뷰 쓰기</a>
       <p class="rv-google-note">구글 계정으로 로그인 후 작성할 수 있어요.</p>
@@ -794,11 +802,13 @@ const STAGE_SHOW = {
   error:    ['photo-preview','result','judge-btn','repick-btn'],
   limit:    ['photo-preview','result'],
   saving:   ['result'],
-  saved:    ['result','reason'],
+  saved:    ['photo-preview','result','reason'],
   savefail: ['result','save-retry'],
 };
 function setStage(s){
   stage = s;
+  document.querySelector('.sheet').dataset.stage = s;
+  document.getElementById('close-btn').textContent = s === 'saved' ? '빙고판으로' : '닫기';
   STAGE_IDS.forEach(id=>{
     document.getElementById(id).style.display = STAGE_SHOW[s].includes(id) ? 'block' : 'none';
   });
@@ -824,6 +834,7 @@ function openModal(i){
 }
 
 function fillSheetMission(m){
+  document.getElementById("mission-art").src = missionArt(m);
   document.getElementById('sh-name').textContent = m.name;
   document.getElementById('sh-desc').textContent = descOf(m);
   document.getElementById('sh-care').hidden = !careOf(m);
