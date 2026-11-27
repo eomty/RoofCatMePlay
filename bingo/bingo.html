@@ -189,11 +189,11 @@
     #dev-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     #dev-actions button,#dev-cell{padding:8px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
   </style>
-<link rel="stylesheet" href="watercolor.css">
+<link rel="stylesheet" href="watercolor.css?v=4">
 </head>
 <body>
 
-<h1 class="bingo-brand"><img src="art/header.webp" alt="루프캣미 홍대점 냥빙고 · 고양이의 일상을 찾아 한 컷!"></h1>
+<h1 class="bingo-brand"><img src="art/header-v4.webp" alt="루프캣미 냥빙고 · 고양이의 일상을 찾아 한 컷!"></h1>
 
 <div class="page">
   <div class="intro">
@@ -212,18 +212,7 @@
     <button type="button" class="rcm-btn guide-btn" onclick="closeGuide()">알겠어요</button>
   </div>
 
-  <details id="dev-tools" hidden>
-    <summary>개발자 디버깅</summary>
-    <p>테스트판에서만 적용돼요. 패널을 닫으면 원래 판으로 돌아가요.</p>
-    <label>테스트할 칸 <select id="dev-cell"></select></label>
-    <div id="dev-actions">
-      <button type="button" data-test="cell">선택한 칸 완료</button>
-      <button type="button" data-test="line">한 줄 완성</button>
-      <button type="button" data-test="clear">올빙고</button>
-      <button type="button" data-test="reset">테스트판 리셋</button>
-      <button type="button" data-test="popup">완주 리뷰 팝업 보기</button>
-    </div>
-  </details>
+
   <div class="prog">
     <span id="prog-done">0 / 9 완료</span>
     <progress id="board-progress" max="9" value="0" aria-label="완료한 칸"></progress>
@@ -238,6 +227,18 @@
 
   <div id="review-wrap" hidden></div>
 
+    <details id="dev-tools" hidden>
+    <summary>개발자 디버깅</summary>
+    <p>테스트판에서만 적용돼요. 패널을 닫으면 원래 판으로 돌아가요.</p>
+    <label>테스트할 칸 <select id="dev-cell"></select></label>
+    <div id="dev-actions">
+      <button type="button" data-test="cell">선택한 칸 완료</button>
+      <button type="button" data-test="line">한 줄 완성</button>
+      <button type="button" data-test="clear">올빙고</button>
+      <button type="button" data-test="reset">테스트판 리셋</button>
+      <button type="button" data-test="popup">완주 리뷰 팝업 보기</button>
+    </div>
+  </details>
   <div class="notes">
     <span class="legend" aria-label="칸 색: 하늘 쉬움, 노랑 보통, 보라 어려움"><span><i class="e"></i>쉬움</span><span><i class="n"></i>보통</span><span><i class="h"></i>어려움</span></span>
     <span>고양이를 안거나 깨우지 말고 멀리서 담아 주세요.</span>
@@ -287,7 +288,7 @@
 
 <div id="rv-modal" onclick="if(event.target===this)closeNaverGuide()">
   <div class="rv-box" role="dialog" aria-modal="true" aria-labelledby="rv-m-title">
-    <div class="rv-warn" aria-hidden="true"><img src="art/receipt.webp" alt=""></div>
+    <div class="rv-warn" aria-hidden="true"><img src="art/receipt.webp?v=2" alt=""></div>
     <h3 id="rv-m-title">네이버 리뷰는 영수증이 필수예요!</h3>
     <p>직원에게 영수증을 받아 주세요.<br>영수증 인증 후 리뷰를 작성해 주세요.</p>
 
@@ -632,12 +633,13 @@ function addLog(entry){
 }
 
 // ── 렌더링 ──────────────────────────────────────────────────────
-const CHECK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const CHECK_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><ellipse cx="5" cy="14" rx="3.1" ry="4.5" transform="rotate(-25 5 14)"/><ellipse cx="12" cy="7.5" rx="3.3" ry="4.8"/><ellipse cx="20" cy="7.5" rx="3.3" ry="4.8"/><ellipse cx="27" cy="14" rx="3.1" ry="4.5" transform="rotate(25 27 14)"/><path d="M7 24c0-4 3-6 5-9 2-3 6-3 8 0 2 3 5 5 5 9 0 4-4 5-8 3-1-.5-2-.5-3 0-4 2-7 1-7-3z"/></svg>';
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 const artDirectory = 'art/';
 const illustratedMissions = new Set(ALL.map(m=>m.id));
 function missionArt(m){
-  return artDirectory + (illustratedMissions.has(Number(m.id)) ? Number(m.id) : 'cat') + '.webp';
+  if ([8,74].includes(Number(m.id))) return artDirectory + Number(m.id) + '-v4.webp';
+  return artDirectory + (illustratedMissions.has(Number(m.id)) ? Number(m.id) : 'cat') + '.webp?v=2';
 }
 function cellHTML(m, done, i){
   const cd = cardOf(m);
