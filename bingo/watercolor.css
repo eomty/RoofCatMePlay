@@ -51,3 +51,18 @@ body{background:#fffaf5 linear-gradient(#fffcf6de,#fffcf6de), url(art/paper.webp
 .reward-art img,.reward-art img+img{display:block;height:auto;width:clamp(62px,19vw,80px);background:transparent;border:0;border-radius:6px;box-shadow:0 2px 5px #49302138}
 .reward-art .photo-front{transform:rotate(-7deg);z-index:1}
 .reward-art img.photo-back{transform:translateY(-2px) rotate(8deg);margin-left:-10px}
+
+.grid .cell.done .cell-box{
+  inset:2%;width:96%;height:96%;pointer-events:none;z-index:3;
+  background:transparent url(art/paw-stamp.png) center/contain no-repeat;
+  border:0;border-radius:0;box-shadow:none;transform:none;opacity:.91
+}
+.grid .cell.just-done{animation:none}
+.grid .cell.just-done .cell-box{animation:ink-hit .44s cubic-bezier(.2,.8,.25,1) both}
+@keyframes ink-hit{
+  0%{transform:scale(1.55) rotate(-10deg);opacity:0}
+  42%{transform:scale(.91) rotate(-2deg);opacity:1}
+  70%{transform:scale(1.04);opacity:.96}
+  100%{transform:scale(1);opacity:.91}
+}
+@media(prefers-reduced-motion:reduce){.grid .cell.just-done .cell-box{animation:none}}
