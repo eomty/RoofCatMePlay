@@ -189,7 +189,7 @@
     #dev-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     #dev-actions button,#dev-cell{padding:8px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
   </style>
-<link rel="stylesheet" href="watercolor.css?v=4">
+<link rel="stylesheet" href="watercolor.css?v=6">
 </head>
 <body>
 
@@ -235,6 +235,7 @@
       <button type="button" data-test="cell">선택한 칸 완료</button>
       <button type="button" data-test="line">한 줄 완성</button>
       <button type="button" data-test="clear">올빙고</button>
+      <button type="button" data-test="new">새 판 뽑기</button>
       <button type="button" data-test="reset">테스트판 리셋</button>
       <button type="button" data-test="popup">완주 리뷰 팝업 보기</button>
     </div>
@@ -409,11 +410,12 @@ function careOf(m){ return !!infoOf(m)?.care; }
 // 두 칸이 같은 줄(가로·세로·대각선 8줄)에 있는지
 function sameLine(a,b){ return BINGO_LINES.some(l=>l.includes(a)&&l.includes(b)); }
 
-function makeBoard(){
-  const hard = shuffle(poolOf('hard')).slice(0,BOARD_MIX.hard);
+function makeBoard(excluded = new Set()){
+  const available = lv => poolOf(lv).filter(m=>!excluded.has(m.id));
+  const hard = shuffle(available('hard')).slice(0,BOARD_MIX.hard);
   const rest = shuffle([
-    ...shuffle(poolOf('easy')).slice(0,BOARD_MIX.easy),
-    ...shuffle(poolOf('normal')).slice(0,BOARD_MIX.normal)
+    ...shuffle(available('easy')).slice(0,BOARD_MIX.easy),
+    ...shuffle(available('normal')).slice(0,BOARD_MIX.normal)
   ]);
   // 어려움 칸끼리는 같은 줄에 두지 않는다 (한 줄이 너무 어려워지지 않게)
   const spots = [0,1,2,3,4,5,6,7,8].filter(p=>p!==CENTER);
@@ -492,12 +494,15 @@ fetch(PRIVACY_URL, {method:'HEAD', cache:'no-store'})
 const devPanel = document.getElementById('dev-tools');
 const devCell = document.getElementById('dev-cell');
 let originalBoard = null;
+function refreshDevCells(){
+  devCell.replaceChildren(...missions.map((m,i)=>new Option((i+1)+'번 · '+m.name, i)));
+}
 function canTest(user){
   return user?.emailVerified === true && user.email?.toLowerCase() === 'eom732@gmail.com';
 }
 function exitTest(){
   if(!originalBoard) return;
-  ({state, doneLines, doneAt} = originalBoard);
+  ({missions, state, doneLines, doneAt} = originalBoard);
   originalBoard = null;
   hideCelebrate();
   render();
@@ -506,16 +511,20 @@ devPanel.addEventListener('toggle', ()=>{
   if(!devPanel.open){ exitTest(); return; }
   if(!canTest(auth.currentUser) || missions.length !== 9){ devPanel.open = false; return; }
   if(originalBoard) return;
-  originalBoard = {state, doneLines, doneAt};
+  originalBoard = {missions, state, doneLines, doneAt};
   state = [...state]; doneLines = new Set(doneLines); doneAt = [...doneAt];
-  devCell.replaceChildren(...missions.map((m,i)=>new Option((i+1)+'번 · '+m.name, i)));
+  refreshDevCells();
   render();
 });
 document.getElementById('dev-actions').addEventListener('click', e=>{
   const action = e.target.closest('button')?.dataset.test;
   if(!action || !originalBoard || !canTest(auth.currentUser)) return;
   if(action === 'popup'){ celebrate({clear:true}); return; }
-  if(action === 'reset'){ state.fill(false); doneAt.fill(0); doneLines.clear(); render(); return; }
+  if(action === 'new'){
+    missions = makeBoard(new Set(missions.map(m=>m.id)));
+    refreshDevCells();
+  }
+  if(action === 'reset' || action === 'new'){ state.fill(false); doneAt.fill(0); doneLines.clear(); render(); return; }
   const cell = Number(devCell.value);
   const targets = action === 'clear' ? state.map((_,i)=>i)
     : action === 'line' ? BINGO_LINES.find(line=>line.some(i=>!state[i])) || [] : [cell];
@@ -679,28 +688,12 @@ function render(justIdx=-1){
     g.appendChild(c);
   });
   fitCells();
-  drawLines();
+
   updateProg();
 }
 
 // 완성된 줄 위에 금색 선
-function drawLines(){
-  const g = document.getElementById('grid');
-  g.querySelector('.bingo-lines')?.remove();
-  if(!doneLines.size) return;
-  const cells = g.querySelectorAll('.cell');
-  if(cells.length!==9) return;
-  const ctr = i=>[cells[i].offsetLeft + cells[i].offsetWidth/2, cells[i].offsetTop + cells[i].offsetHeight/2];
-  let path = '';
-  doneLines.forEach(l=>{
-    const line = BINGO_LINES[l]; if(!line) return;
-    const [x1,y1] = ctr(line[0]), [x2,y2] = ctr(line[2]);
-    path += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  });
-  g.insertAdjacentHTML('beforeend',
-    `<svg class="bingo-lines" aria-hidden="true"><g stroke="#87a76a" stroke-width="4" stroke-linecap="round">${path}</g></svg>`);
-}
-window.addEventListener('resize', drawLines);
+
 
 function fmtTime(ms){
   const d = new Date(ms + 9*3600e3);   // 한국 시간
@@ -729,7 +722,7 @@ const GOOGLE_LOGO_SVG = '<svg width="26" height="26" viewBox="0 0 18 18" aria-hi
 function reviewCardHTML(title){
   return `<div class="review-card">
     <div class="rv-title">${esc(title)}</div>
-    <div class="reward-art" aria-hidden="true"><img src="art/17.webp" alt=""><img src="art/4.webp" alt=""></div><div class="rv-sub">리뷰를 작성해 주시면 귀여운 고양이 포토카드를 드려요!</div>
+    <div class="reward-art" role="img" aria-label="호떡 포토카드 앞면과 뒷면"><img class="photo-front" src="art/hotteok-front.webp" alt=""><img class="photo-back" src="art/hotteok-back.webp" alt=""></div><div class="rv-sub">리뷰를 작성해 주시면 귀여운 고양이 포토카드를 드려요!</div>
     <div class="rv-btns">
       <a class="rv-google" href="${REVIEW_GOOGLE_URL}" target="_blank" rel="noopener">${GOOGLE_LOGO_SVG}구글 리뷰 쓰기</a>
       <p class="rv-google-note">구글 계정으로 로그인 후 작성할 수 있어요.</p>

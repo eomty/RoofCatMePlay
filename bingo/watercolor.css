@@ -46,4 +46,8 @@ body{background:#fffaf5 linear-gradient(#fffcf6de,#fffcf6de), url(art/paper.webp
 #dev-tools{margin:8px 0;padding:7px 10px;font-size:13px;background:#fffcf8}
 .grid .cell{aspect-ratio:1.06}
 
-.grid .cell.done .cell-box{width:26px;height:26px;top:2px;right:2px;background:transparent;border:0;box-shadow:none;color:#a35e43;transform:rotate(12deg)}.grid .cell.done .cell-box svg{width:100%;height:100%;stroke:none;filter:drop-shadow(0 1px 1px #fff)}.bingo-brand img{mask-image:none;mix-blend-mode:normal}
+.grid .cell.done .cell-box{width:30px;height:30px;top:1px;right:1px;background:transparent;border:0;box-shadow:none;color:#a35e43;transform:rotate(12deg)}.grid .cell.done .cell-box svg{width:100%;height:100%;stroke:none;filter:drop-shadow(0 1px 1px #fff)}.bingo-brand img{mask-image:none;mix-blend-mode:normal}
+.reward-art{align-items:center;padding:7px 0 8px;isolation:isolate}
+.reward-art img,.reward-art img+img{display:block;height:auto;width:clamp(62px,19vw,80px);background:transparent;border:0;border-radius:6px;box-shadow:0 2px 5px #49302138}
+.reward-art .photo-front{transform:rotate(-7deg);z-index:1}
+.reward-art img.photo-back{transform:translateY(-2px) rotate(8deg);margin-left:-10px}
