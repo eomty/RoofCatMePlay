@@ -183,6 +183,16 @@
     /* 토스트 (숨길 때 화면에 걸치지 않게 투명 처리) */
     .toast{position:fixed;bottom:calc(30px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(100px);background:#4A3F3A;color:#FBF0D9;padding:14px 22px;border-radius:12px;font-size:14px;font-weight:700;z-index:2000;transition:transform .4s,opacity .4s,visibility .4s;opacity:0;visibility:hidden;width:max-content;max-width:92vw;text-align:center;word-break:keep-all;pointer-events:none;}
     .toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible;}
+    /* 관리자 코드 입력 (로고 7번 누르기) */
+    #admin-modal{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(40,28,22,.55);}
+    #admin-modal.show{display:flex;}
+    #admin-modal form{width:min(300px,100%);background:#fffbf5;border:1px solid #c8a992;border-radius:16px;padding:18px 16px 14px;display:flex;flex-direction:column;gap:10px;text-align:center;}
+    #admin-modal b{font-size:17px;color:var(--roof-text);}
+    #admin-code{height:48px;border:1px solid #c8a992;border-radius:10px;font-size:22px;text-align:center;letter-spacing:.3em;background:#fff;color:var(--ink);}
+    #admin-err{min-height:1.2em;font-size:13px;color:#b0402a;}
+    #admin-modal .row{display:flex;gap:8px;}#admin-modal .row button{flex:1;height:44px;border-radius:10px;border:1px solid #bd805c;font-weight:800;font-size:15px;cursor:pointer;}
+    #admin-ok{background:linear-gradient(135deg,#ffe0c7,#ffbc99);color:#492c20;}#admin-cancel{background:#fff;color:var(--ink);}
+    #dev-off{margin-top:10px;padding:8px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);}
     #dev-tools{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:white}
     #dev-tools summary{cursor:pointer;font-weight:700}
     #dev-tools p{margin:8px 0;font-size:13px}
@@ -239,6 +249,7 @@
       <button type="button" data-test="reset">테스트판 리셋</button>
       <button type="button" data-test="popup">완주 리뷰 팝업 보기</button>
     </div>
+    <button type="button" id="dev-off" hidden>관리자 기능 끄기</button>
   </details>
   <div class="notes">
     <span class="legend" aria-label="칸 색: 하늘 쉬움, 노랑 보통, 보라 어려움"><span><i class="e"></i>쉬움</span><span><i class="n"></i>보통</span><span><i class="h"></i>어려움</span></span>
@@ -298,6 +309,15 @@
   </div>
 </div>
 
+<div id="admin-modal" onclick="if(event.target===this)closeAdmin()">
+  <form id="admin-form" role="dialog" aria-modal="true" aria-labelledby="admin-title" autocomplete="off">
+    <b id="admin-title">관리자 코드</b>
+    <input id="admin-code" type="password" inputmode="numeric" maxlength="12" aria-label="관리자 코드">
+    <div id="admin-err" role="alert"></div>
+    <div class="row"><button type="button" id="admin-cancel" onclick="closeAdmin()">취소</button><button type="submit" id="admin-ok">확인</button></div>
+  </form>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -323,8 +343,7 @@ async function prepareIdentity(){
     auth = sdk.getAuth(app);
     await auth.authStateReady();
     sdk.onAuthStateChanged(auth, user=>{
-      devPanel.hidden = !canTest(user);
-      if(devPanel.hidden){ devPanel.open=false; exitTest(); }
+      syncDevPanel();
     });
     guestSignIn = ()=>sdk.signInAnonymously(auth);
     logEntry = async entry=>{
@@ -499,9 +518,66 @@ let originalBoard = null;
 function refreshDevCells(){
   devCell.replaceChildren(...missions.map((m,i)=>new Option((i+1)+'번 · '+m.name, i)));
 }
-function canTest(user){
-  return user?.emailVerified === true && user.email?.toLowerCase() === 'eom732@gmail.com';
+// ── 관리자 코드 (로고 7번 → 코드 입력) ─────────────────────────
+// 코드는 원문 대신 SHA-256 해시로만 둔다. 켜진 상태는 이 폰에만 기억(localStorage)
+const ADMIN_HASH = 'f84d3c3566c7006b1125d5a54a15b16f58b93f1ea9e790f666dd54e3913f368b';
+const ADMIN_KEY  = 'rcm_bingo_admin';
+let adminOn = false;
+try{ adminOn = localStorage.getItem(ADMIN_KEY) === ADMIN_HASH; }catch(e){}
+async function hashCode(code){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('rcm-bingo-admin:' + code));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
+function canTest(user){
+  return adminOn || (user?.emailVerified === true && user.email?.toLowerCase() === 'eom732@gmail.com');
+}
+function syncDevPanel(){
+  devPanel.hidden = !canTest(auth.currentUser);
+  document.getElementById('dev-off').hidden = !adminOn;
+  if(devPanel.hidden){ devPanel.open = false; exitTest(); }
+}
+let brandTaps = [];
+document.querySelector('.bingo-brand').addEventListener('click', ()=>{
+  const now = Date.now();
+  brandTaps = brandTaps.filter(t=>now - t < 3000);
+  brandTaps.push(now);
+  if(brandTaps.length >= 7){ brandTaps = []; openAdmin(); }
+});
+function openAdmin(){
+  const m = document.getElementById('admin-modal');
+  document.getElementById('admin-code').value = '';
+  document.getElementById('admin-err').textContent = '';
+  m.classList.add('show');
+  setTimeout(()=>document.getElementById('admin-code').focus(), 50);
+}
+window.closeAdmin = function(){ document.getElementById('admin-modal').classList.remove('show'); };
+document.getElementById('admin-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const code = document.getElementById('admin-code').value.trim();
+  let ok = false;
+  try{ ok = code !== '' && await hashCode(code) === ADMIN_HASH; }catch(err){}
+  if(!ok){
+    document.getElementById('admin-err').textContent = '코드가 맞지 않아요.';
+    document.getElementById('admin-code').value = '';
+    return;
+  }
+  adminOn = true;
+  try{ localStorage.setItem(ADMIN_KEY, ADMIN_HASH); }catch(err){}
+  closeAdmin();
+  syncDevPanel();
+  showToast('관리자 기능이 켜졌어요.');
+  devPanel.scrollIntoView({behavior:'smooth', block:'center'});
+});
+document.getElementById('dev-off').addEventListener('click', ()=>{
+  adminOn = false;
+  try{ localStorage.removeItem(ADMIN_KEY); }catch(err){}
+  syncDevPanel();
+  showToast('관리자 기능을 껐어요.');
+});
+syncDevPanel();
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && document.getElementById('admin-modal').classList.contains('show')) closeAdmin();
+});
 function exitTest(){
   if(!originalBoard) return;
   ({missions, state, doneLines, doneAt} = originalBoard);
