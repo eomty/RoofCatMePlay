@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+.env.keys
+.claude/settings.local.json
+node_modules/
+Thumbs.db
+desktop.ini
+.DS_Store
